@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply font-sans text-on-surface bg-surface min-h-screen antialiased;
+  }
+
+  /* The app has one theme — the Rai look (components/rai/ui.tsx): navy ink
+     on frosted white over the pastel backdrop, periwinkle/violet accents.
+     These neutrals are tuned to it so the Tailwind surface/text/outline
+     classes and the RAI constants describe the same colors. */
+  :root {
+    color-scheme: light;
+    --color-surface: 245 246 255;
+    --color-surface-dim: 222 225 245;
+    --color-surface-bright: 250 250 255;
+    --color-surface-container-lowest: 255 255 255;
+    --color-surface-container-low: 248 248 255;
+    --color-surface-container: 241 242 253;
+    --color-surface-container-high: 234 236 251;
+    --color-surface-container-highest: 226 229 249;
+    --color-surface-variant: 230 233 250;
+    --color-on-surface: 31 36 64;
+    --color-on-surface-variant: 84 89 120;
+    --color-outline: 136 144 181;
+    --color-outline-variant: 214 218 240;
+  }
+
+  ::selection {
+    background: rgba(125, 111, 234, 0.22);
+  }
+
+  /* One visible keyboard-focus ring everywhere, in the accent blue. Mouse
+     clicks don't trigger it (focus-visible), so it never shows up as an
+     outline on a tapped button. */
+  :focus-visible {
+    outline: 2px solid #5b6ee8;
+    outline-offset: 2px;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
+}
+
+/* Animated PastelArt: each group of shapes drifts slowly on its own cycle. */
+@keyframes art-float-a { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(-18px, 14px, 0); } }
+@keyframes art-float-b { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(16px, -18px, 0); } }
+@keyframes art-float-c { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(-14px, -16px, 0); } }
+@keyframes art-float-d { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(18px, 12px, 0); } }
+.art-float-a { animation: art-float-a 18s ease-in-out infinite; }
+.art-float-b { animation: art-float-b 22s ease-in-out infinite; }
+.art-float-c { animation: art-float-c 20s ease-in-out infinite; }
+.art-float-d { animation: art-float-d 24s ease-in-out infinite; }
+
+/* The dot of the i in the login logo keeps dropping onto the i: it falls with
+   gravity, squashes on landing, bounces once, settles, rests, then fades and
+   falls again. Squash happens from its base (transform-origin bottom). */
+@keyframes logo-dot-fall {
+  0%   { transform: translateY(-420%) scale(1, 1); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  6%   { opacity: 1; }
+  30%  { transform: translateY(0) scale(1, 1); animation-timing-function: ease-out; }
+  34%  { transform: translateY(0) scale(1.28, 0.72); animation-timing-function: ease-out; }
+  44%  { transform: translateY(-70%) scale(0.94, 1.08); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  53%  { transform: translateY(0) scale(1.12, 0.88); animation-timing-function: ease-out; }
+  58%  { transform: translateY(-12%) scale(1, 1); animation-timing-function: ease-in; }
+  62%  { transform: translateY(0) scale(1, 1); opacity: 1; }
+  90%  { transform: translateY(0) scale(1, 1); opacity: 1; }
+  100% { transform: translateY(0) scale(1, 1); opacity: 0; }
+}
+.logo-dot { transform-origin: 50% 100%; animation: logo-dot-fall 3.4s infinite both; }
+/* The loading animation: the same fall, quicker, with a floor shadow that tightens as the dot lands. */
+.logo-dot-fast { animation-duration: 2s; }
+.rai-loader-floor { animation: rai-floor 2s infinite both; }
+@keyframes rai-floor { 0%, 100% { transform: scaleX(0.75); opacity: 0.5; } 30%, 62% { transform: scaleX(1); opacity: 1; } 34% { transform: scaleX(1.12); } }
+@media (prefers-reduced-motion: reduce) { .logo-dot, .rai-loader-floor { animation: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The explanation board's background: soft colour that drifts slowly. */
+.board-blob { position: absolute; border-radius: 9999px; filter: blur(60px); opacity: 0.55; }
+.board-blob-a { width: 46%; height: 60%; left: -8%; top: -14%; animation: board-drift-a 22s ease-in-out infinite; }
+.board-blob-b { width: 42%; height: 55%; right: -10%; top: 6%; animation: board-drift-b 26s ease-in-out infinite; }
+.board-blob-c { width: 50%; height: 50%; left: 28%; bottom: -26%; animation: board-drift-c 30s ease-in-out infinite; }
+@keyframes board-drift-a { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(8%, 10%) scale(1.08); } }
+@keyframes board-drift-b { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-10%, 8%) scale(0.94); } }
+@keyframes board-drift-c { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(6%, -8%) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .board-blob { animation: none; } }
+
+/* Skeleton placeholders: frosted blocks with a soft light sweeping across. */
+.skeleton {
+  background: linear-gradient(100deg, rgba(234,232,255,0.75) 20%, rgba(255,255,255,0.95) 40%, rgba(234,232,255,0.75) 60%) 0 0 / 220% 100%;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.6) inset;
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-sweep { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* MathLab: a solved step's connector lines carry a flowing violet-to-blue
+   gradient (values moving through the graph), and correct boxes pop. */
+.ml-flow { background: linear-gradient(180deg, #a79cf5, #5b6ee8, #a79cf5); background-size: 100% 200%; animation: ml-flow 1.6s linear infinite; }
+.ml-flow-x { background: linear-gradient(90deg, #a79cf5, #5b6ee8, #a79cf5); background-size: 200% 100%; animation: ml-flow-x 1.6s linear infinite; }
+@keyframes ml-flow { from { background-position: 0 0; } to { background-position: 0 200%; } }
+@keyframes ml-flow-x { from { background-position: 0 0; } to { background-position: 200% 0; } }
+.ml-pop { animation: ml-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes ml-pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ml-flow, .ml-flow-x, .ml-pop { animation: none; } }
+/* MathLab charts: soft depth, bars grow up from the axis, lines draw in. */
+.ml-chart rect, .ml-chart path, .ml-chart circle { filter: drop-shadow(0 3px 3px rgba(52, 44, 140, 0.16)); }
+.ml-chart rect[rx] { transform-box: fill-box; transform-origin: 50% 100%; animation: ml-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ml-chart polyline { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: ml-draw 1.2s ease-out forwards; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes ml-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ml-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .ml-chart rect[rx], .ml-chart polyline { animation: none; stroke-dashoffset: 0; } }

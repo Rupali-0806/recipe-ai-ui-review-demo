@@ -1,0 +1,71 @@
+/* The lesson screen's own layout (js/learn.js), loaded after canvas.css. There are no side columns: the picture is the
+   main thing, what Rio is saying is the large caption under it, and the cards (big idea, rules, key words) sit in one row
+   under that, with a step line along the top.
+
+   One type scale for the whole lesson screen, so every piece of text is the same size wherever it appears (the other
+   stylesheets are mapped onto it):
+     label 14px · small 17px · body 20px · strong 24px · heading clamp(28px, 2.4vw, 38px) */
+:root {
+  --fs-label: 14px;
+  --fs-small: 17px;
+  --fs-body: 20px;
+  --fs-strong: 24px;
+  --fs-heading: clamp(28px, 2.4vw, 38px);
+}
+
+/* The step line along the top: every step a dot, the current one named. */
+.steps { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px 18px; flex-wrap: wrap; margin: 2px auto 6px; }
+.steps:empty { display: none; }
+.steps ol { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.steps li span { display: grid; place-items: center; min-width: 30px; height: 28px; padding: 0 7px; border-radius: 14px; background: #eef0ff; color: var(--blue-d); font-size: var(--fs-label); font-weight: 800; }
+.steps li.done span { background: var(--ok-soft); color: var(--ok); }
+.steps li.cur span { background: var(--blue); color: #fff; box-shadow: 0 6px 14px -8px rgba(76, 84, 214, 0.9); }
+.steps p { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.steps p b { color: var(--ink); }
+
+/* The cards under the picture. */
+.below { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; width: min(100%, 1000px); margin: 8px auto 0; }
+.below:empty { display: none; }
+.lc { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 10px 16px 12px; box-shadow: 0 10px 26px -20px rgba(52, 75, 125, 0.5); }
+.lc h3 { margin: 0 0 4px; font-size: var(--fs-label); font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--blue); }
+.lc p, .lc li, .lc dd { font-size: var(--fs-small); line-height: 1.45; color: #33435f; margin: 0; }
+.lc-idea { background: var(--ok-soft); border-color: #cfe6d9; }
+.lc-idea h3 { color: var(--ok); }
+.lc-idea p { color: #244a37; font-size: var(--fs-body); line-height: 1.4; }
+.lc-words dl { margin: 0; display: grid; gap: 2px; }
+.lc-words dt { font-size: var(--fs-small); font-weight: 800; color: var(--ink); margin-top: 4px; }
+.lc-rules ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.lc-rules li { padding-left: 18px; position: relative; }
+.lc-rules li::before { content: ''; position: absolute; left: 2px; top: 0.62em; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+
+/* Questions, the recap and the end screen give the whole screen to the task. */
+.stage.has-input .below, .stage[data-type=RECAP] .below, .stage[data-type=END] .below, .stage[data-type=ENTRY] .below { display: none; }
+@media (max-height: 760px), (max-width: 820px) { .below, .steps ol { display: none; } }
+
+/* What Rio is saying: large and clear under the picture. */
+body.has-learn .caption { font-size: var(--fs-strong); line-height: 1.4; max-width: min(94%, 1000px); }
+
+/* The card fills the window, and an answer's tray goes under the picture (not beside it) so there is no side column. */
+@media (min-width: 821px) {
+  body.has-learn.in-player .app, body.has-learn.embed.in-player .app { max-width: min(1400px, 100%); }
+  body.has-learn.in-player .player { flex: 1 1 0; }
+  body.has-learn.in-player .stage.has-input { display: flex; flex-direction: column; }
+}
+
+/* The recap and end screens use the width and the body text size too, so they do not look like a narrow strip. */
+@media (min-width: 821px) {
+  body.has-learn .recap-card { width: min(100%, 1000px); }
+  body.has-learn .recap-card .rc-t { font-size: var(--fs-body); }
+  body.has-learn .recap-card .rc-n { width: 34px; height: 34px; font-size: var(--fs-small); }
+  body.has-learn .recap-card .rc-item { padding: 10px 12px; }
+}
+/* On a short window the recap uses the compact text size and tighter spacing so the whole card still fits. */
+@media (min-width: 821px) and (max-height: 820px) {
+  body.has-learn .recap-card { gap: 7px; }
+  body.has-learn .recap-card .rc-t { font-size: var(--fs-small); }
+  body.has-learn .recap-card .rc-n { width: 28px; height: 28px; font-size: var(--fs-label); }
+  body.has-learn .recap-card .rc-item { padding: 6px 10px; }
+  body.has-learn .recap-card .rc-big { padding: 9px 16px 9px 20px; }
+  body.has-learn .recap-card .rc-big p { font-size: var(--fs-small); }
+  body.has-learn .recap-card .rc-ex { padding: 7px 14px; }
+}

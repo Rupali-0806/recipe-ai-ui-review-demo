@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: recipe-ai-ui-review-demo
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: DEMO_HOST
+        value: 0.0.0.0

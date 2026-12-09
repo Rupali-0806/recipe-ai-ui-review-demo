@@ -1,0 +1,40 @@
+# Recipe AI UI review demo
+
+Sign in as `demo_login` with password `demo123`.
+
+This standalone folder includes the React frontend source in `src/`, the activity players and assets in `public/`, and the local Node.js API in `demo/`. It runs with Node.js 20 or later and requires no database, API keys, or sibling repository.
+
+The student roadmap contains exactly one activity per module.
+
+- **Computational Thinking** opens *Packing Equal Boxes*, an interactive lesson with one MathLab problem and a short quiz.
+- **AI Explorer** opens *Sort the Toy Boxes*, a classification experiment with four sample trials, a divider to fit, and a prediction.
+
+The demo includes the student profile, progress, badges and analytics screens. Ask Rai shows a sample response in the Computational Thinking flow. Narration uses the browser's available voices, and the experience includes captions. Session data lives in memory while the demo server is running. Some activity progress also lives in the browser.
+
+## Run with Docker
+
+Run these commands from `ui-review-demo/`. Docker builds the React frontend and serves it with the local API. The port mapping makes the demo available on your computer at http://127.0.0.1:4180.
+
+```sh
+docker build -t recipe-ai-ui-demo .
+docker run --rm -p 127.0.0.1:4180:4180 recipe-ai-ui-demo
+```
+
+If you already have a `dist/` build from `npm run build` or a packaged copy, you can also serve it directly with Node.js.
+
+```sh
+node demo/start.mjs
+```
+
+Open http://127.0.0.1:4180 and use the demo credentials above.
+
+## Develop and build
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:4180. The development server runs the same local API and credentials. Stop any server already using that port before switching between modes. Run `npm run build` followed by `npm start` to serve a fresh production build.
+
+The demo uses synthetic fixtures and a local API. Credentials apply only to this preview. Keep the default loopback address for local reviews. For a hosted review, put the demo behind your team's private access controls.

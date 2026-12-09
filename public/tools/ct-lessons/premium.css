@@ -1,0 +1,83 @@
+/* Premium layer for the lesson player — loaded after style.css and scenes.css.
+   It only restyles: every lesson's scenes, narration, questions and checks are
+   unchanged. Matches the Recipe AI app: Plus Jakarta Sans, the indigo/violet
+   palette, frosted glass, soft depth and clear moments for right/wrong answers.
+   The lesson screen itself (card, stage, caption, controls) is the shared canvas: ../canvas/canvas.css. */
+
+/* Headings: modern, confident */
+h1 { font-weight: 800; letter-spacing: -0.035em; }
+.text.big, .card-main { font-weight: 800; letter-spacing: -0.02em; }
+
+/* Scene blocks: soft cards with depth */
+.card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8f7ff 100%);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 1px 0 #fff inset, 0 12px 26px -18px rgba(52, 44, 140, 0.45);
+}
+.text.def { background: linear-gradient(180deg, #f8f7ff, #f1efff); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 10px 22px -18px rgba(52, 44, 140, 0.5); }
+.text.rule { color: #4a4fd0; font-weight: 700; }
+.text.eq { font-weight: 700; }
+
+/* Tables */
+.tbl table, .tally table, .picto table { border-collapse: separate; border-spacing: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--border), 0 12px 26px -20px rgba(52, 44, 140, 0.5); }
+.tbl th, .tbl td, .tally th, .tally td, .picto th, .picto td { border: 0; border-bottom: 1px solid rgba(110, 100, 210, 0.12); }
+.tbl th, .tally th { background: linear-gradient(180deg, #f3f2ff, #e9e7ff); color: #3f3fa6; font-weight: 700; }
+
+/* Highlights glow, and pulse once when they appear */
+.hl, .tok.hl, .card.hl {
+  background: #eeedff;
+  box-shadow: 0 0 0 2px #9c96f4, 0 10px 24px -12px rgba(91, 110, 232, 0.65);
+  color: #2b2f8f;
+  animation: prem-hl calc(0.7s * var(--motion)) ease-out;
+}
+.tbl td.hl, .tbl tr.hl td, .tally tr.hl td { background: #e9e7ff; }
+@keyframes prem-hl { 0% { box-shadow: 0 0 0 0 rgba(125, 111, 234, 0.55); } 60% { box-shadow: 0 0 0 9px rgba(125, 111, 234, 0); } 100% { box-shadow: 0 0 0 2px #9c96f4, 0 10px 24px -12px rgba(91, 110, 232, 0.65); } }
+.ok { box-shadow: 0 0 0 2px #6ccf9b !important, 0 10px 24px -14px rgba(31, 138, 87, 0.6) !important; }
+
+/* Charts and number lines: a little depth */
+.ch-bar { rx: 6px; filter: drop-shadow(0 4px 4px rgba(52, 44, 140, 0.16)); }
+.ch-pt, .fl-pt { filter: drop-shadow(0 2px 3px rgba(52, 44, 140, 0.3)); }
+.prop .icon { filter: drop-shadow(0 8px 10px rgba(52, 44, 140, 0.18)); }
+
+/* Answer controls */
+.answer-btn {
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #ffffff, #f6f5ff);
+  box-shadow: 0 1px 0 #fff inset, 0 8px 16px -12px rgba(52, 44, 140, 0.5);
+  font-weight: 600;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.answer-btn:hover:not(:disabled) { transform: translateY(-1px); background: linear-gradient(180deg, #ffffff, #efedff); border-color: rgba(91, 110, 232, 0.5); }
+.answer-btn.sel, .answer-btn.primary { background: var(--grad); border-color: transparent; color: #fff; box-shadow: var(--glow); }
+.check-btn {
+  background: var(--grad);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, var(--glow);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.check-btn:hover:not(:disabled) { background: var(--grad); filter: brightness(1.06); transform: translateY(-1px); }
+.check-btn:active:not(:disabled) { transform: translateY(1px); }
+
+
+.stage[data-type^=W] .stage-blocks { animation: prem-shake calc(0.45s * var(--motion)) ease-in-out; }
+@keyframes prem-yes { 0% { transform: scale(0.96); opacity: 0.4; } 100% { transform: none; opacity: 1; } }
+@keyframes prem-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+
+/* Palette harmonised with the app, and depth for the drawn objects */
+.c0 { fill: #8b93f0; background: #8b93f0; } .c1 { fill: #8fd3b0; background: #8fd3b0; } .c2 { fill: #f5c48a; background: #f5c48a; }
+.c3 { fill: #c4b2f2; background: #c4b2f2; } .c4 { fill: #f4a3a8; background: #f4a3a8; }
+.ch-bar.s0 { fill: #8b93f0; stroke: #5b6ee8; }
+.ch-bar.s1 { fill: #f5b971; stroke: #d38b2c; }
+.pie-s { filter: drop-shadow(0 3px 4px rgba(52, 44, 140, 0.14)); }
+.st-part.sel { fill: #8b93f0; }
+.st-outline { stroke: #3b3f8f; }
+.st-whole { filter: drop-shadow(0 8px 10px rgba(52, 44, 140, 0.14)); }
+.fl-axis { stroke: #a9a3e6; stroke-width: 3; stroke-linecap: round; }
+.fl-tick line { stroke: #b7b2ea; }
+.fl-tick line.whole { stroke: #3b3f8f; }
+.rul { fill: #f8dc8a; stroke: #d6a92e; filter: drop-shadow(0 8px 10px rgba(150, 110, 20, 0.22)); }
+.rul-rib { fill: #f29ab9; filter: drop-shadow(0 3px 3px rgba(190, 70, 120, 0.25)); }
+.g100-g { background: #3b3f8f; border-radius: 8px; box-shadow: 0 12px 24px -14px rgba(40, 34, 110, 0.6); }
+.bal-grp { border-color: #b7b2ea; border-radius: 10px; }

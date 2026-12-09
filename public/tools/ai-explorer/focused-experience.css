@@ -1,0 +1,67 @@
+/* Every selector is scoped to the four opted-in activities. */
+.ae-focused [class], .ae-focused [data-act], .ae-focused [data-observation], .ae-focused label { animation-name: none; }
+.ae-focused .ae-intro-film { display:flex!important; flex-direction:column; height:100%!important; min-height:0; padding:0!important; border:0; background:transparent; }
+.ae-focused .ae-film-screen { width:100%; height:100%; min-height:0; display:flex; flex-direction:column; justify-content:center; background:radial-gradient(ellipse at 50% 35%,#fffdf8,#f6f1fb); border:1px solid #ede4f5; border-radius:26px; overflow:hidden; }
+.ae-focused .ae-film-screen svg { display:block; width:100%; flex:1; min-height:0; max-height:600px; }
+.ae-focused :is(.ae-film-screen, .ae-scene.ae-film-scene) text { font:600 20px 'Plus Jakarta Sans',system-ui,sans-serif; fill:#655076; }
+.ae-focused :is(.ae-film-screen, .ae-scene.ae-film-scene) .film-small { font-size:17px; fill:#8b769b; }
+.ae-focused :is(.ae-film-screen, .ae-scene.ae-film-scene) .film-active { fill:#7542b8; font-weight:800; }
+.ae-focused :is(.ae-film-screen, .ae-scene.ae-film-scene) .film-success { fill:#387a60; font-size:24px; font-weight:800; }
+.ae-focused :is(.ae-film-screen, .ae-scene.ae-film-scene) .film-miss { fill:#b77940; font-size:24px; font-weight:800; }
+.ae-focused .film-pill rect { fill:#fff; stroke:#e5dced; }
+.ae-focused .film-pill.success rect { fill:#e5f3ec; stroke:#b6d8c6; }
+.ae-focused .film-pill.miss rect { fill:#fff0df; stroke:#edd0ab; }
+.ae-focused .film-question rect { fill:#eee5f8; }
+.ae-focused .film-question text { font-size:24px; font-weight:800; fill:#72509a; }
+.ae-focused :is(.ae-film-screen, .ae-scene.ae-film-scene) .film-battery-value { font-size:31px; font-weight:800; fill:#345f51; }
+/* film-scenes.js: results where neither group is "good" take the graph's group colours; big numbers and small tags. */
+.ae-focused .ae-scene.ae-film-scene .film-g0 { fill:#7a55b8; font-size:24px; font-weight:800; }
+.ae-focused .ae-scene.ae-film-scene .film-g1 { fill:#c27a35; font-size:24px; font-weight:800; }
+.ae-focused .ae-scene.ae-film-scene .film-big { font-size:26px; font-weight:800; }
+.ae-focused .ae-scene.ae-film-scene .film-tag { font-size:16px; font-weight:800; fill:#fff; }
+.ae-focused .ae-film-progress { display:flex; gap:8px; justify-content:center; padding:12px 0 18px; }
+.ae-focused .ae-film-progress i { width:26px; height:4px; border-radius:4px; background:#e0d6e9; }
+.ae-focused .ae-film-progress i.seen { background:#9976c3; }
+body.lc-explorer.in-player:has(.ae-focused) .math.lc-free { overflow-y:auto; }
+body.lc-explorer.in-player:has(.ae-focused) .app { max-width:1270px; }
+/* Keep the original graph + right-hand controls layout, including explanations. */
+body.lc-explorer .ae-focused.ae-guide-lock .ae-workspace > .ae-tools { opacity:1; }
+
+/* While Rio explains (or the lesson is paused) the student can't act: every control fades,
+   and comes back to full colour on the student's turn. */
+.ae-focused:is(.ae-guide-lock, .ae-held) :is(.ae-scene-tools, .ae-side-panel, .ae-workspace > .ae-tools) :is(button, label, input, output, .ae-shape-btn) { opacity:.4; filter:grayscale(.6); transition:opacity .25s, filter .25s; }
+.ae-focused:is(.ae-guide-lock, .ae-held) .ae-graph .ae-handle { opacity:.45; }
+.ae-focused :is(.ae-scene-tools, .ae-side-panel, .ae-workspace > .ae-tools) :is(button, label, input, output, .ae-shape-btn) { transition:opacity .25s, filter .25s; }
+
+/* Rio's demonstrations: the dot or button she is showing glows (the rest stay faded). */
+.ae-focused:is(.ae-guide-lock, .ae-held) :is(.ae-side-panel, .ae-workspace > .ae-tools) button.ae-demo-glow,
+.ae-focused button.ae-demo-glow { opacity:1; filter:none; position:relative; z-index:1; box-shadow:0 0 0 2px #fff, 0 0 0 5px rgba(151,115,206,.55), 0 0 22px 2px rgba(151,115,206,.5); animation:ae-demo-glow 1.4s ease-in-out infinite; }
+.ae-focused:is(.ae-guide-lock, .ae-held) .ae-graph .ae-handle.ae-demo-glow,
+.ae-focused .ae-graph .ae-handle.ae-demo-glow { opacity:1; fill:#fff; stroke:#7542b8; stroke-width:4; filter:drop-shadow(0 0 5px rgba(117,66,184,.85)) drop-shadow(0 0 12px rgba(151,115,206,.6)); animation:ae-demo-dot 1.4s ease-in-out infinite; }
+@keyframes ae-demo-glow { 50% { box-shadow:0 0 0 2px #fff, 0 0 0 7px rgba(151,115,206,.35), 0 0 30px 6px rgba(151,115,206,.45); } }
+@keyframes ae-demo-dot { 50% { filter:drop-shadow(0 0 8px rgba(117,66,184,.95)) drop-shadow(0 0 20px rgba(151,115,206,.75)); } }
+@media (prefers-reduced-motion: reduce) { .ae-focused .ae-demo-glow { animation:none !important; } }
+.ae-focused .ae-graph .ae-demo-star { pointer-events:none; fill:#f2b13a; stroke:#fff; stroke-width:1.5px; paint-order:stroke; }
+.ae-focused .ae-graph .ae-demo-chip rect { fill:#fff; stroke:#e5dced; stroke-width:1.5; filter:drop-shadow(0 4px 10px rgba(80,60,140,.12)); }
+.ae-focused .ae-graph .ae-demo-chip text { font:700 20px 'Plus Jakarta Sans',system-ui,sans-serif; fill:#4b3f63; }
+.ae-focused .ae-graph .ae-demo-chip.on rect { fill:#fff7e3; stroke:#ecc76a; }
+.ae-focused .ae-graph .ae-side-label { font:800 17px 'Plus Jakarta Sans',system-ui,sans-serif; }
+.ae-prediction-reward { position:fixed; inset:0; z-index:300; pointer-events:none; overflow:hidden; }
+.ae-prediction-reward i { position:absolute; width:9px; height:14px; border-radius:2px; }
+.ae-prediction-reward.ae-reward-still { inset:20px auto auto 50%; transform:translateX(-50%); padding:12px 22px; border-radius:20px; color:#356b54; background:#e7f5ed; font:700 17px system-ui,sans-serif; white-space:nowrap; }
+
+/* The generic "Meet the experiment" film (explorer.js genericIntro): the experiment's own picture beside a panel
+   that fills in with the example tries. */
+.ae-focused .ae-film-panel .ae-film-hook { margin: 8px 0 0; font-size: 20px; line-height: 1.5; color: #4b3f63; }
+.ae-focused .ae-film-controls { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.ae-focused .ae-film-controls li { font-size: 20px; font-weight: 800; color: #4b3f63; background: #fff7e3; border: 1px solid #ecc76a; border-radius: 14px; padding: 10px 14px; }
+.ae-focused .ae-film-controls small { font-weight: 600; color: #8b769b; }
+.ae-focused .ae-film-panel[data-role=record] th { background: #fff7e3; color: #7a5a0a; }
+.ae-focused .ae-film-panel[data-role=go] h3, .ae-focused .ae-film-panel[data-role=question] h3 { color: #72509a; }
+
+/* A short notice for a message the student needs right now (explorer.js toast), e.g. "Draw from edge to edge." after Check. */
+.ae-toast { position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(8px); z-index:60; max-width:min(80vw,640px); padding:12px 22px; border-radius:16px; background:#fff7e3; border:1px solid #ecc76a; color:#5e4a0e; font:700 20px/1.4 'Plus Jakarta Sans',system-ui,sans-serif; box-shadow:0 12px 30px -14px rgba(80,60,20,.5); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; }
+.ae-toast.show { opacity:1; transform:translateX(-50%); }
+
+/* Letting go of a slider records the data point (explorer.js autoRecord): say so under the sliders. */
+.ae-auto-hint { display:block; flex:1 1 100%; font-size:17px; font-weight:700; color:#6f5b91; text-align:center; margin:2px 0 4px; }

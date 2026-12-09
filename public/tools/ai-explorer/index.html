@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Explorer · Standalone learning tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="explorer.css">
+<link rel="stylesheet" href="premium.css">
+<script>
+  // Embedded in Recipe AI (?embed=1), the experiment sits on the shared lesson canvas (../canvas):
+  // the same screen, narration bar and control dock as every other lesson.
+  if (new URLSearchParams(location.search).has('embed')) {
+    for (const href of ['../canvas/canvas.css', 'in-canvas.css']) {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l);
+    }
+  }
+</script>
+<link rel="stylesheet" href="focused-experience.css">
+<style>html,body{margin:0;background:transparent}</style>
+</head>
+<body>
+<main id="ai-explorer"></main>
+<script src="../canvas/canvas.js"></script>
+<script src="sketch-math.js"></script>
+<script src="evaluators.js"></script>
+<script src="focused-experience.js"></script>
+<script src="explorer.js"></script>
+<script src="../shared/emoji/manifest.js"></script>
+<script src="../shared/sprites.js"></script>
+<script src="../shared/emoji3d.js"></script>
+<script src="generated.js"></script>
+<script src="canvas-bridge.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), embed = q.has('embed');
+  var opts = { persist: !embed, embed: embed };
+  var root = document.getElementById('ai-explorer');
+  var bridge = embed ? AIExplorerCanvas.attach(root) : null;
+  var mount = function (acts) {
+    if (acts) { opts.activities = acts; opts.persist = false; }
+    if (window.Emoji3D) Emoji3D.watch(root);
+    window.explorer = AIExplorer.mount(root, opts);
+    if (bridge) bridge.ready(window.explorer);
+    if (acts) { var c = document.querySelector('[data-act="select"][data-index="0"]'); if (c) c.click(); }
+  };
+  if (AIExplorerGenerated.code) AIExplorerGenerated.load().then(mount, function () { root.textContent = 'This experiment could not be loaded.'; });
+  else root.textContent = 'Open the sample experiment from the demo roadmap.';
+})();
+</script>
+</body>
+</html>

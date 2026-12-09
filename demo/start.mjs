@@ -4,7 +4,6 @@ import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createDemoApi } from "./api.mjs";
-import { createReviewerAccess } from "./reviewer-access.mjs";
 
 const root = fileURLToPath(new URL("../dist", import.meta.url));
 const index = resolve(root, "index.html");
@@ -42,16 +41,11 @@ async function serve(req, res) {
 }
 
 const api = createDemoApi();
-const onRender = process.env.RENDER === "true";
-const passwordHash = process.env.DEMO_REVIEW_PASSWORD_HASH;
-const reviewerAccess = onRender || passwordHash
-  ? createReviewerAccess({ passwordHash: passwordHash ?? "", secure: onRender })
-  : (_req, _res, next) => next();
 const port = Number(process.env.PORT ?? 4180);
 const host = process.env.DEMO_HOST ?? "127.0.0.1";
 createServer(async (req, res) => {
   try {
-    await reviewerAccess(req, res, () => api(req, res, () => serve(req, res)));
+    await api(req, res, () => serve(req, res));
   } catch {
     if (!res.headersSent) res.writeHead(400);
     res.end();

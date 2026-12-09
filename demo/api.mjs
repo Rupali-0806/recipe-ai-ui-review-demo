@@ -134,6 +134,33 @@ export function createDemoApi() {
             return fail(res, 400, "Narration text must contain 1 to 1200 characters.");
           }
           try {
+            // Prefer neural narration when configured; retain the offline demo fallback.
+            if (process.env.OPENAI_API_KEY) {
+              const speech = await fetch("https://api.openai.com/v1/audio/speech", {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  model: "gpt-4o-mini-tts",
+                  voice: "coral",
+                  input: text,
+                  instructions: "Speak like a patient, warm classroom tutor. Use clear articulation, natural pitch, gentle sentence pauses and a steady conversational pace. Avoid exaggerated emphasis.",
+                  response_format: "wav",
+                  speed: 0.95,
+                }),
+                signal: AbortSignal.timeout(15000),
+              });
+              if (!speech.ok) throw new Error(`Neural narration returned ${speech.status}`);
+              const audio = Buffer.from(await speech.arrayBuffer());
+              res.writeHead(200, {
+                "Content-Type": "audio/wav",
+                "Content-Length": audio.byteLength,
+                "Cache-Control": "no-store",
+              });
+              return res.end(audio);
+            }
             narration ??= createEspeak({ languages: ["en"] }).catch((error) => {
               narration = undefined;
               throw error;

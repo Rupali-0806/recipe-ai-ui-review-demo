@@ -47,16 +47,26 @@
   function pickVoice() {
     if (!synth) return null;
     const vs = synth.getVoices().filter(v => /^en/i.test(v.lang));
-    const prefs = [/Neerja.*Natural|Aria.*Natural|Jenny.*Natural|Ava.*Natural|Emma.*Natural|Libby.*Natural|Sonia.*Natural/i, /Natural/i, /Zira|Heera|Samantha|Karen|Google UK English Female|Google US English/i];
+    const prefs = [
+  /(Aria|Jenny|Ava|Emma|Michelle|Sonia|Libby|Neerja).*(Natural|Online)/i,
+  /Natural|Premium|Enhanced/i,
+  /Google UK English Female/i,
+  /Google US English/i,
+  /Samantha/i,
+  /Microsoft (Zira|Heera)/i,
+  /\b(Allison|Ava|Susan|Karen|Moira|Tessa|Fiona|Victoria|Serena|Kate)\b/i,
+  /female/i,
+];
+    const MALE_VOICE = /\b(male|Daniel|Alex|Fred|David|Mark|Guy|Ryan|George|Thomas|Rishi|Aaron|Arthur|Gordon|Oliver)\b/i;
     for (const re of prefs) { const v = vs.find(x => re.test(x.name)); if (v) return v; }
-    return vs[0] || null;
+    return vs.find(v => !MALE_VOICE.test(v.name)) || vs[0] || null;
   }
   if (synth) { voice = pickVoice(); synth.addEventListener && synth.addEventListener('voiceschanged', () => { voice = pickVoice(); }); }
   // Inside the app every lesson plays the app's recorded Kokoro narration (js/remote.js);
   // standalone, only lessons that ask for it (voice: 'app') do, and the rest use the browser's voice.
-  const appVoice = () => !!(S.cap && window.AppVoice && (S.cap.voice === 'app' || window.AppVoice.all) && !TEST);
+  const appVoice = () => !!(S.cap && window.AppVoice && (S.cap.voice === 'app' || window.AppVoice.all) && !TEST && !(voice || pickVoice()));
   const canSpeak = () => S.sound && (appVoice() || !!synth) && !S.audioFailed;
-  const rate = () => Math.max(0.6, Math.min(1.5, (S.cap.wpm || 125) * S.speed / 190));
+  const rate = () => Math.max(0.6, Math.min(1.5, 0.94 * S.speed));
   const cps = () => (S.cap.wpm || 125) * S.speed * 5.9 / 60 * (TEST ? 40 : 1);
 
   function audioFail() {
@@ -83,7 +93,7 @@
     const u = new SpeechSynthesisUtterance(L.speakable(s.text));
     if (!voice) voice = pickVoice();
     if (voice) u.voice = voice;
-    u.lang = voice ? voice.lang : 'en-US'; u.rate = rate(); u.pitch = 1;
+    u.lang = voice ? voice.lang : 'en-US'; u.rate = rate(); u.pitch = 1; u.volume = 0.9;
     let started = false;
     u.onstart = () => { if (my !== N.uid) return; started = true; N.sTime = performance.now(); };
     u.onboundary = e => { if (my !== N.uid) return; const frac = e.charIndex / Math.max(1, u.text.length); N.pos = Math.max(N.pos, s.start + frac * (s.end - s.start)); };

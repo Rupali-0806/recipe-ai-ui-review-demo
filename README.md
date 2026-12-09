@@ -38,4 +38,4 @@ npm run dev
 
 Open http://127.0.0.1:4180. The development server runs the same local API and credentials. Stop any server already using that port before switching between modes. Run `npm run build` followed by `npm start` to serve a fresh production build.
 
-The demo uses synthetic fixtures and a local API. Credentials apply only to this preview. Keep the default loopback address for local reviews. For a hosted review, put the demo behind your team's private access controls.
+The demo uses synthetic fixtures and a local API. On Render, the production server requires a reviewer password before serving any app page, asset, or API request. Set `DEMO_REVIEW_PASSWORD_HASH` to the SHA-256 hex digest of a strong, randomly generated reviewer password. Share the password privately with reviewers. After unlocking the site, reviewers sign in with the demo student credentials above. Local reviews can use the default loopback server without a reviewer password.

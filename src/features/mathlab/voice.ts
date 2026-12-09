@@ -7,10 +7,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { voiceClip } from "@/features/generated/registry";
 
 const PREFS = [
-  /Neerja.*Natural|Aria.*Natural|Jenny.*Natural|Ava.*Natural|Emma.*Natural|Libby.*Natural|Sonia.*Natural/i,
-  /Natural/i,
-  /Zira|Heera|Samantha|Karen|Google UK English Female|Google US English/i,
+  /(Aria|Jenny|Ava|Emma|Michelle|Sonia|Libby|Neerja).*(Natural|Online)/i,
+  /Natural|Premium|Enhanced/i,
+  /Google UK English Female/i,
+  /Google US English/i,
+  /Samantha/i,
+  /Microsoft (Zira|Heera)/i,
+  /\b(Allison|Ava|Susan|Karen|Moira|Tessa|Fiona|Victoria|Serena|Kate)\b/i,
+  /female/i,
 ];
+const MALE_VOICE = /\b(male|Daniel|Alex|Fred|David|Mark|Guy|Ryan|George|Thomas|Rishi|Aaron|Arthur|Gordon|Oliver)\b/i;
 
 function pickVoice(): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis?.getVoices().filter((v) => /^en/i.test(v.lang)) ?? [];
@@ -18,7 +24,7 @@ function pickVoice(): SpeechSynthesisVoice | null {
     const v = voices.find((x) => re.test(x.name));
     if (v) return v;
   }
-  return voices[0] ?? null;
+  return voices.find(v => !MALE_VOICE.test(v.name)) ?? voices[0] ?? null;
 }
 
 /** Rewrites maths notation into words for the speech engine. */
@@ -147,9 +153,12 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
       if (!("speechSynthesis" in window)) { silently(); return; }
       remaining.forEach((line, i) => {
         const u = new SpeechSynthesisUtterance(speakable(line));
+        voiceRef.current ??= pickVoice();
         if (voiceRef.current) u.voice = voiceRef.current;
         u.lang = voiceRef.current?.lang ?? "en-IN";
-        u.rate = 0.95;
+        u.rate = 0.94;
+        u.pitch = 1;
+        u.volume = 0.9;
         u.onerror = (e) => {
           if (tokenRef.current !== token) return;
           if (e.error === "not-allowed") setBlocked(true);
@@ -161,7 +170,7 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
         window.speechSynthesis.speak(u);
       });
     };
-    if (appVoiceRef.current) {
+    if (appVoiceRef.current && !(voiceRef.current ?? pickVoice())) {
       const audio = audioRef.current ??= new window.DemoNarrationPlayer();
       void (async () => {
         for (let i = 0; i < queue.length; i++) {

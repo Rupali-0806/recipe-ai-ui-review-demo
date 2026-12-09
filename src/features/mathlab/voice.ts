@@ -64,7 +64,7 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
   // appVoice: speak with the app's recorded Kokoro voice (the same audio for
   // every student) instead of the browser's built-in voice.
   const supported = appVoice || (typeof window !== "undefined" && "speechSynthesis" in window);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef<InstanceType<Window["DemoNarrationPlayer"]> | null>(null);
   const appVoiceRef = useRef(appVoice);
   appVoiceRef.current = appVoice;
   const [enabled, setEnabled] = useState(() => {
@@ -81,7 +81,7 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
   enabledRef.current = enabled;
 
   useEffect(() => {
-    if (!supported) return;
+    if (!("speechSynthesis" in window)) return;
     const load = () => { voiceRef.current = pickVoice(); };
     load();
     window.speechSynthesis.addEventListener("voiceschanged", load);
@@ -89,8 +89,21 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
       window.speechSynthesis.removeEventListener("voiceschanged", load);
       window.speechSynthesis.cancel();
     };
-  }, [supported]);
-  useEffect(() => () => { if (timerRef.current) window.clearTimeout(timerRef.current); }, []);
+  }, []);
+  useEffect(() => {
+    const unlock = () => {
+      if (!appVoiceRef.current || !enabledRef.current) return;
+      audioRef.current ??= new window.DemoNarrationPlayer();
+      audioRef.current.unlock();
+    };
+    document.addEventListener("click", unlock, true);
+    return () => {
+      document.removeEventListener("click", unlock, true);
+      tokenRef.current++;
+      audioRef.current?.stop();
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const clearTimer = () => { if (timerRef.current) { window.clearTimeout(timerRef.current); timerRef.current = null; } };
 
@@ -98,7 +111,7 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
     tokenRef.current++;
     clearTimer();
     lastRef.current = { lines: [], opts: {} };
-    audioRef.current?.pause();
+    audioRef.current?.stop();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setSpeaking(false);
   }, []);
@@ -107,7 +120,7 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
     const token = ++tokenRef.current;
     clearTimer();
     const queue = lines.filter(Boolean);
-    audioRef.current?.pause();
+    audioRef.current?.stop();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     if (queue.length === 0) return;
     lastRef.current = { lines: queue, opts };
@@ -118,59 +131,62 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
     const silently = () => {
       if (silent) return;
       silent = true;
-      audioRef.current?.pause();
+      audioRef.current?.stop();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       setSpeaking(false);
       if (opts.onEnd) timerRef.current = window.setTimeout(() => { if (tokenRef.current === token) opts.onEnd!(); }, readingMs(queue.join(" ")));
     };
     if (!supported || !enabledRef.current) { silently(); return; }
     setSpeaking(true);
+    const complete = () => {
+      setBlocked(false);
+      setSpeaking(false);
+      opts.onEnd?.();
+    };
+    const speakInBrowser = (remaining: string[]) => {
+      if (!("speechSynthesis" in window)) { silently(); return; }
+      remaining.forEach((line, i) => {
+        const u = new SpeechSynthesisUtterance(speakable(line));
+        if (voiceRef.current) u.voice = voiceRef.current;
+        u.lang = voiceRef.current?.lang ?? "en-IN";
+        u.rate = 0.95;
+        u.onerror = (e) => {
+          if (tokenRef.current !== token) return;
+          if (e.error === "not-allowed") setBlocked(true);
+          silently();
+        };
+        if (i === remaining.length - 1) u.onend = () => {
+          if (tokenRef.current === token && !silent) complete();
+        };
+        window.speechSynthesis.speak(u);
+      });
+    };
     if (appVoiceRef.current) {
+      const audio = audioRef.current ??= new window.DemoNarrationPlayer();
       void (async () => {
-        for (const line of queue) {
-          const url = await voiceClip(speakable(line));
+        for (let i = 0; i < queue.length; i++) {
+          const url = await voiceClip(speakable(queue[i]));
           if (tokenRef.current !== token || silent) return;
-          if (!url) { silently(); return; }
-          const audio = new Audio(url);
-          audioRef.current = audio;
+          if (!url) { speakInBrowser(queue.slice(i)); return; }
           try {
-            await new Promise<void>((resolve, reject) => {
-              audio.onended = () => resolve();
-              audio.onerror = () => reject(new Error("audio"));
-              audio.play().catch(reject);
-            });
+            if (!await audio.play(url)) return;
           } catch (e) {
             if (tokenRef.current !== token) return;
-            if (e instanceof DOMException && e.name === "NotAllowedError") setBlocked(true);
-            silently();
+            if (e instanceof DOMException && e.name === "NotAllowedError") {
+              setBlocked(true);
+              silently();
+            } else {
+              speakInBrowser(queue.slice(i));
+            }
             return;
           }
           if (tokenRef.current !== token) return;
         }
-        setBlocked(false);
-        setSpeaking(false);
-        opts.onEnd?.();
+        complete();
       })();
       return;
     }
-    queue.forEach((line, i) => {
-      const u = new SpeechSynthesisUtterance(speakable(line));
-      if (voiceRef.current) u.voice = voiceRef.current;
-      u.lang = voiceRef.current?.lang ?? "en-IN";
-      u.rate = 0.95;
-      u.onerror = (e) => {
-        if (tokenRef.current !== token) return;
-        if (e.error === "not-allowed") setBlocked(true);
-        if (e.error !== "interrupted" && e.error !== "canceled") silently();
-      };
-      if (i === queue.length - 1) u.onend = () => {
-        if (tokenRef.current !== token || silent) return;
-        setBlocked(false);
-        setSpeaking(false);
-        opts.onEnd?.();
-      };
-      window.speechSynthesis.speak(u);
-    });
+    speakInBrowser(queue);
   }, [supported]);
 
   /** From a tap: speak the current line again now that the browser allows it. */

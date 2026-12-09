@@ -1,7 +1,5 @@
 // Rio's voice in the AI Explorer: one sentence at a time. The first choice is
-// the app's narration voice (the server's TTS_VOICE, an Indian-English female
-// Kokoro voice, served by /tts/speech so every student hears the same audio,
-// and recorded ahead of time for every experiment); while one sentence plays
+// the demo server's narration voice; while one sentence plays
 // the next ones are fetched, so there's no gap between them. If the voice
 // service isn't reachable, Rio falls back to the best female voice the
 // browser has, slowed down.
@@ -48,9 +46,8 @@ export class TeacherVoice {
   blocked = false;
   onChange: () => void = () => {};
 
-  private kokoroOk = true;
   private cache = new Map<string, Promise<Blob | null>>();
-  private audio: HTMLAudioElement | null = null;
+  private player = new window.DemoNarrationPlayer();
   private finish: ((r: SayResult) => void) | null = null;
   private timer: number | null = null;
   private browserVoice: SpeechSynthesisVoice | null = null;
@@ -78,7 +75,7 @@ export class TeacherVoice {
 
   /** Start fetching sentences that are coming up, so they play without a pause. */
   prefetch(lines: string[]) {
-    if (this.muted || !this.kokoroOk) return;
+    if (this.muted) return;
     for (const l of lines) this.fetch(l);
   }
 
@@ -119,27 +116,35 @@ export class TeacherVoice {
 
   private async speak(text: string) {
     const mine = this.finish;
-    if (this.kokoroOk) {
-      const blob = await this.fetch(text);
-      if (this.finish !== mine) return; // stopped while fetching
-      if (blob) { this.playBlob(blob, text); return; }
-      this.kokoroOk = false; // not reachable here: use the browser's voice from now on
+    const blob = await this.fetch(text);
+    if (this.finish !== mine) return;
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      try {
+        await this.player.play(url, this.pace, () => {
+          if (this.finish !== mine) return;
+          this.blocked = false;
+          this.onStart();
+        });
+        if (this.finish === mine) this.finish?.("done");
+        return;
+      } catch (error) {
+        if (this.finish !== mine) return;
+        if (error instanceof DOMException && error.name === "NotAllowedError") {
+          this.blocked = true;
+          this.onChange();
+          this.finish?.("blocked");
+          return;
+        }
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     }
     this.speakInBrowser(text);
   }
 
-  private playBlob(blob: Blob, text: string) {
-    const url = URL.createObjectURL(blob);
-    const audio = new Audio(url);
-    audio.playbackRate = this.pace;
-    this.audio = audio;
-    const done = () => { URL.revokeObjectURL(url); if (this.audio === audio) this.audio = null; this.finish?.("done"); };
-    audio.onended = done;
-    audio.onerror = () => { URL.revokeObjectURL(url); this.speakInBrowser(text); };
-    audio.play().then(() => { if (this.audio === audio) this.onStart(); if (this.blocked) { this.blocked = false; this.onChange(); } }).catch((e: unknown) => {
-      if (e instanceof DOMException && e.name === "NotAllowedError") { URL.revokeObjectURL(url); this.audio = null; this.blocked = true; this.onChange(); this.finish?.("blocked"); }
-      else done();
-    });
+  unlockAudio() {
+    this.player.unlock();
   }
 
   private speakInBrowser(text: string) {
@@ -165,9 +170,9 @@ export class TeacherVoice {
   /** Stop talking now; a pending say() resolves "stopped". */
   stop() {
     if (this.timer) { window.clearTimeout(this.timer); this.timer = null; }
-    if (this.audio) { this.audio.onended = null; this.audio.onerror = null; this.audio.pause(); this.audio = null; }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     this.finish?.("stopped");
+    this.player.stop();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }
 
   /** From a tap: sound is allowed now. */

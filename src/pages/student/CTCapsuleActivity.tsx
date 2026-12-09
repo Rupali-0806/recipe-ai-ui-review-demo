@@ -229,7 +229,7 @@ export function CTCapsuleActivity() {
           key={lesson.id}
           title={lesson.title}
           src={src}
-          allow="fullscreen"
+          allow="fullscreen; autoplay"
           onLoad={watchReady}
           className="w-full h-full border-0"
           style={{ background: "transparent", colorScheme: "normal" }}

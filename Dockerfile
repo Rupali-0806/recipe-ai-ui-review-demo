@@ -1,4 +1,4 @@
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -9,7 +9,7 @@ COPY public/ ./public/
 COPY demo/ ./demo/
 RUN npm run build
 
-FROM node:22-alpine AS runtime
+FROM node:24-alpine AS runtime
 
 WORKDIR /app
 ENV NODE_ENV=production \
@@ -18,6 +18,7 @@ ENV NODE_ENV=production \
 
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/demo ./demo
+COPY --from=build /app/node_modules/@spelling-creator/spellophone ./node_modules/@spelling-creator/spellophone
 
 USER node
 EXPOSE 4180

@@ -50,7 +50,7 @@ export function CTQuiz() {
   const gen = useGenerated(capsuleId);
   const lesson = findLesson(capsuleId);
   const bank = useMemo(() => (lesson ? quizFor(lesson.id) : null), [lesson, gen.entry]);
-  const voice = useGuideVoice();
+  const voice = useGuideVoice({ appVoice: true });
 
   const [record, setRecord] = useState<QuizRecord | null>(() => readQuizRecord(sid, capsuleId));
   const [attempt, setAttempt] = useState(() => readQuizRecord(sid, capsuleId)?.attempts ?? 0);

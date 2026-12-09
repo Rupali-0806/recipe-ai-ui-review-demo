@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { createEspeak, encodeWav } from "@spelling-creator/spellophone";
 import { ctCode, modules, topics } from "./content.mjs";
+
+let narration;
 
 const user = {
   id: "reviewer", student_id: "demo-student", role: "student", username: "demo_login",
@@ -124,7 +127,31 @@ export function createDemoApi() {
         }
 
         if (route.startsWith("/profile/")) return fail(res, 403, "Account settings are read-only in this demo.");
-        if (route === "/tts/speech") return fail(res, 404, "This demo uses browser narration.");
+        if (route === "/tts/speech") {
+          const body = await readBody(req);
+          const text = typeof body.text === "string" ? body.text.trim() : "";
+          if (!text || text.length > 1200 || text.includes("\0")) {
+            return fail(res, 400, "Narration text must contain 1 to 1200 characters.");
+          }
+          try {
+            narration ??= createEspeak({ languages: ["en"] }).catch((error) => {
+              narration = undefined;
+              throw error;
+            });
+            const engine = await narration;
+            const { samples, sampleRate } = engine.synthesize(text, { voice: "en-gb+f3", rate: 155 });
+            const audio = encodeWav(samples, sampleRate);
+            res.writeHead(200, {
+              "Content-Type": "audio/wav",
+              "Content-Length": audio.byteLength,
+              "Cache-Control": "no-store",
+            });
+            return res.end(audio);
+          } catch (error) {
+            console.error("Demo narration failed:", error);
+            return fail(res, 503, "Narration is temporarily unavailable.");
+          }
+        }
       }
 
       return fail(res, 404, "This feature is unavailable in the demo.");

@@ -101,6 +101,7 @@ export function AIExplorerActivity() {
           ref={iframeRef}
           title={title}
           src={`/tools/ai-explorer/index.html?embed=1&topic=${encodeURIComponent(moduleId ?? "")}`}
+          allow="autoplay"
           className="w-full h-full border-0"
           style={{ background: "transparent", colorScheme: "normal" }}
           onLoad={() => window.setTimeout(() => setFrameReady(true), 1500)}

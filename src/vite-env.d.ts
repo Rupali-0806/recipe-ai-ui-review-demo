@@ -9,3 +9,11 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+interface Window {
+  DemoNarrationPlayer: new () => {
+    unlock(): void;
+    play(url: string, rate?: number, onStart?: () => void): Promise<boolean>;
+    stop(): void;
+  };
+}

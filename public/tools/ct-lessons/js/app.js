@@ -67,17 +67,18 @@
   // A breath between sentences: a little longer after a question or a colon, so one thought never runs into the next.
   const gapAfter = t => (/\?["”’)]*$/.test(t) ? 700 : /[:;]["”’)]*$/.test(t) ? 520 : 460) / S.speed;
   const afterSentence = (s, my) => setTimeout(() => { if (my === N.uid && S.playing) nextSentence(); }, gapAfter(s.text));
-  function speakSentence(s) {
-    if (appVoice()) {
+  function speakSentence(s, useAppVoice = appVoice()) {
+    if (useAppVoice) {
       const my = ++N.uid;
       window.AppVoice.prefetch(N.sentences.slice(N.idx + 1).map(x => L.speakable(x.text)));
       window.AppVoice.speak(L.speakable(s.text), () => { if (my === N.uid) N.sTime = performance.now(); }, S.speed).then(ok => {
         if (my !== N.uid) return;
-        if (!ok) { audioFail(); return; }
+        if (!ok) { speakSentence(s, false); return; }
         N.pos = Math.max(N.pos, s.end); afterSentence(s, my);
       });
       return;
     }
+    if (!synth) { audioFail(); return; }
     const my = ++N.uid;
     const u = new SpeechSynthesisUtterance(L.speakable(s.text));
     if (!voice) voice = pickVoice();

@@ -170,6 +170,7 @@ export function CTMathLab() {
             <GraphBoard
               key={`${set.capsuleId}:${problem.id}`}
               problem={problem}
+              appVoice
               seed={`${set.capsuleId}:${problem.id}`}
               setOps={setOps}
               solved={progress.solved.includes(problem.id)}

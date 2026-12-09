@@ -87,6 +87,22 @@ export function useCanvasNarration({ frame, guide, game, title }: {
   }, [post, game, guide, started, title, view, heldByStudent]);
   useEffect(sendView, [sendView]);
 
+  useEffect(() => {
+    const iframe = frame.current;
+    if (!iframe) return;
+    let controls: AbortController | undefined;
+    const listen = () => {
+      controls?.abort();
+      controls = new AbortController();
+      iframe.contentDocument?.addEventListener("click", () => runner.current?.voice.unlockAudio(), {
+        capture: true, signal: controls.signal,
+      });
+    };
+    iframe.addEventListener("load", listen);
+    listen();
+    return () => { iframe.removeEventListener("load", listen); controls?.abort(); };
+  }, [frame]);
+
   // The student's controls in the canvas's dock.
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {

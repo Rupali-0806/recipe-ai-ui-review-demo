@@ -72,25 +72,21 @@
   // Fetch the next few sentences while one is playing, so there is no gap between them.
   function prefetch(texts) { texts.slice(0, 3).forEach(t => clip(t)); }
 
-  let audio = null;
+  const audio = new root.DemoNarrationPlayer();
+  let request = 0;
+  if (GEN) document.addEventListener('click', () => audio.unlock(), { capture: true });
   const AppVoice = {
     /** Speaks `text`; resolves true when it finished, false if it could not play. */
-    speak(text, onStart, rate) {
-      return clip(text).then(url => new Promise(resolve => {
-        if (!url) { resolve(false); return; }
-        if (audio) audio.pause();
-        audio = new Audio(url);
-        audio.playbackRate = rate || 1;
-        audio.onplaying = () => onStart && onStart();
-        audio.onended = () => resolve(true);
-        audio.onerror = () => resolve(false);
-        audio.play().catch(() => resolve(false));
-      }));
+    async speak(text, onStart, rate) {
+      const current = ++request;
+      const url = await clip(text);
+      if (!url || current !== request) return false;
+      return audio.play(url, rate, onStart).catch(() => false);
     },
-    stop() { if (audio) { audio.pause(); audio = null; } },
+    stop() { request++; audio.stop(); },
     prefetch,
     /** Every lesson uses this voice (not only generated ones) when the player runs inside the app. */
-    all: false
+    all: GEN
   };
 
   L.loadRemote = loadRemote;

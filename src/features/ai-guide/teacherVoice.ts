@@ -7,15 +7,16 @@ import { fetchKokoroSpeech } from "@/api/client";
 import { toSpokenMath } from "@/lib/mathSpeech";
 
 /** The browser fallback's rate (1 = normal). */
-const BROWSER_RATE = 0.82;
+const BROWSER_RATE = 0.94;
 const MUTE_KEY = "ai-explorer:rai-muted";
 
 // Female voices first, best quality first. Names differ by OS and browser.
 const FEMALE_VOICES = [
   /(Aria|Jenny|Ava|Emma|Michelle|Sonia|Libby|Neerja).*(Natural|Online)/i,
-  /Samantha/i,
-  /Google US English/i,
+  /Natural|Premium|Enhanced/i,
   /Google UK English Female/i,
+  /Google US English/i,
+  /Samantha/i,
   /Microsoft (Zira|Heera)/i,
   /\b(Allison|Ava|Susan|Karen|Moira|Tessa|Fiona|Victoria|Serena|Kate)\b/i,
   /female/i,
@@ -116,6 +117,8 @@ export class TeacherVoice {
 
   private async speak(text: string) {
     const mine = this.finish;
+    const voice = this.browserVoice ?? pickFemaleVoice();
+    if (voice) { this.speakInBrowser(text); return; }
     const blob = await this.fetch(text);
     if (this.finish !== mine) return;
     if (blob) {
@@ -153,7 +156,8 @@ export class TeacherVoice {
     const voice = this.browserVoice ?? pickFemaleVoice();
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-US";
     u.rate = BROWSER_RATE * this.pace;
-    u.pitch = 1.08;
+    u.pitch = 1;
+    u.volume = 0.9;
     const mine = this.finish;
     u.onstart = () => { if (this.finish === mine) this.onStart(); };
     u.onend = () => { if (this.finish === mine) this.finish?.("done"); };

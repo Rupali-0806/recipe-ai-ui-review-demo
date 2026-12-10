@@ -1,11 +1,7 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
-import { ctCode, mathLabIds, modules, scripts, tools, topics } from "./content.mjs";
+import { modules, scripts, tools, topics } from "./content.mjs";
+import { accounts, reviewPortal, student as user } from "./classroom.mjs";
 import { narrate } from "./narration.mjs";
-
-const user = {
-  id: "reviewer", student_id: "demo-student", role: "student", username: "demo_login",
-  full_name: "Trials Reviewer", email: "reviewer@example.invalid", organization_name: "Demo Classroom",
-};
 
 function json(res, status, value) {
   res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -37,22 +33,23 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
   const fail = (res, code, detail) => json(res, code, { detail });
 
   return async function demoApi(req, res, next) {
-    const path = new URL(req.url, "http://localhost").pathname;
+    const { pathname: path, searchParams } = new URL(req.url, "http://localhost");
     if (path !== "/api" && !path.startsWith("/api/")) return next();
     const route = path.slice(4);
 
     try {
       if (req.method === "POST" && route === "/auth/login") {
-        const { username, password } = await readBody(req);
-        if (username !== user.username || typeof password !== "string" || !timingSafeEqual(digest(password), expected)) {
+        const { username, password, role } = await readBody(req);
+        const profile = accounts.get(username);
+        if (!profile || (role && profile.role !== role) || typeof password !== "string" || !timingSafeEqual(digest(password), expected)) {
           return fail(res, 401, "Incorrect demo username or password.");
         }
         const token = randomUUID();
         if (sessions.size >= maxSessions) sessions.delete(sessions.keys().next().value);
         sessions.set(token, {
-          progress: null, activities: new Map(), profile: { ...user }, expires: Date.now() + sessionLifetime,
+          progress: new Map(), activities: new Map(), messages: [], profile, expires: Date.now() + sessionLifetime,
         });
-        return reply(res, { access_token: token, token_type: "bearer", user });
+        return reply(res, { access_token: token, token_type: "bearer", user: profile });
       }
 
       const token = /^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1];
@@ -61,27 +58,38 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
         sessions.delete(token);
         return fail(res, 401, "Sign in to the demo first.");
       }
-      const progress = session.progress;
-      const xp = progress?.xp_earned ?? 0;
+      await reviewPortal({
+        method: req.method, route, query: searchParams, session, readBody: () => readBody(req),
+        reply: (value) => reply(res, value), fail: (status, detail) => fail(res, status, detail),
+      });
+      if (res.writableEnded) return;
+      if (req.method === "GET" && route === "/auth/me") return reply(res, session.profile);
+      if (req.method === "GET" && route === "/modules/catalog") return reply(res, modules);
+      if (route.startsWith("/profile/")) return fail(res, 403, "Account settings are read-only in this demo.");
+      if (session.profile.role !== "student") return fail(res, 403, "Sign in with the student demo account.");
+
+      const progress = [...session.progress.values()];
+      const xp = progress.reduce((sum, row) => sum + row.xp_earned, 0);
+      const quizzes = progress.filter((row) => row.quiz_total > 0);
       if (req.method === "GET") {
         switch (route) {
-          case "/auth/me": return reply(res, session.profile);
           case "/content/mine": return reply(res, { content: modules.map((m) => m.key) });
-          case "/modules/catalog":
           case "/modules/mine": return reply(res, modules);
-          case "/ct/progress/me": return reply(res, progress ? [progress] : []);
+          case "/ct/progress/me": return reply(res, progress);
           case "/ct/progress/activities/me": return reply(res, [...session.activities.values()]);
           case "/ct/students/demo-student": return reply(res, {
-            ct_progress: progress ? [progress] : [], quiz_attempts: [], comments: [], parents: [],
-            quiz_average: progress?.quiz_total ? 100 * progress.quiz_last_score / progress.quiz_total : null,
+            ct_progress: progress, quiz_attempts: [], comments: [], parents: [],
+            quiz_average: quizzes.length
+              ? Math.round(quizzes.reduce((sum, row) => sum + 100 * row.quiz_last_score / row.quiz_total, 0) / quizzes.length)
+              : null,
           });
           case "/subjects":
           case "/subtopic-progress":
           case "/feedback/student/demo-student":
           case "/student-badges": return reply(res, []);
           case "/student-progress": return reply(res, {
-            student_id: user.student_id, streak_days: progress ? 1 : 0, xp_total: xp, level: 1,
-            courses_completed: Number(progress?.lesson_status === "completed") +
+            student_id: user.student_id, streak_days: progress.length ? 1 : 0, xp_total: xp, level: 1,
+            courses_completed: Number(modules[0].topics.every(({ code }) => session.progress.get(code)?.lesson_status === "completed")) +
               Number(modules[1].topics.every(({ code }) => session.activities.get(code)?.status === "completed")),
             courses_total: modules.length,
             items: [], recommended_courses: [],
@@ -91,7 +99,9 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
             entries: [{ student_id: user.student_id, full_name: user.full_name, xp_total: xp, level: 1, badges_claimed: 0, rank: 1, is_me: true }],
           });
           case "/analytics": return reply(res, {
-            accuracy_series: progress?.quiz_total ? [{ date: progress.updated_at.slice(0, 10), accuracy: progress.quiz_last_score / progress.quiz_total * 100 }] : [],
+            accuracy_series: quizzes.map((row) => ({
+              date: row.quiz_completed_at.slice(0, 10), accuracy: row.quiz_last_score / row.quiz_total * 100,
+            })).sort((a, b) => a.date.localeCompare(b.date)),
             weak_topics: [], engagement_minutes: 0, suggestions: [],
           });
         }
@@ -119,7 +129,9 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
         if (route === "/doubts/ask") {
           const { topic_code } = await readBody(req);
           const hints = {
-            [ctCode]: "Try listing factor pairs. A prime number has exactly two positive factors, one and itself. A composite number has more than two.",
+            "G6.1": "Try listing factor pairs. A prime number has exactly two positive factors, one and itself. A composite number has more than two.",
+            "G6-FR-01": "Split the interval from zero to one into equal parts. The denominator tells you how many parts there are, and the numerator tells you how many to count.",
+            "G6-DH-04": "Read the scale before comparing the bars. Use the interval between tick marks to read the value of each bar.",
             "target-g10": "Fit a boundary using the training throws, then check how well it separates scores from misses on the throws held back for testing.",
             "candle-g10": "Fit a line to the training measurements. Test how closely it predicts the heights you held back, then use it to estimate a new height.",
           };
@@ -146,15 +158,18 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
 
         if (["lesson", "mathlab", "quiz"].some((action) => route === `/ct/progress/${action}`)) {
           const body = await readBody(req);
-          if (body.capsule_id !== ctCode) return fail(res, 404, "Sample lesson not found.");
+          const topic = topics.get(body.capsule_id);
+          if (topic?.module.key !== "ct") return fail(res, 404, "Sample lesson not found.");
+          const mathLabIds = new Set((topic.content.mathlab ?? []).map(({ id }) => id));
           if (route.endsWith("/mathlab") && mathLabIds.size === 0) return fail(res, 404, "This lesson has no MathLab.");
-          const row = progress ?? {
-            capsule_id: ctCode, lesson_status: "not_started", lesson_completed_at: null,
+          const row = session.progress.get(topic.code) ?? {
+            capsule_id: topic.code, lesson_status: "not_started", lesson_completed_at: null,
             mathlab_solved: 0, mathlab_revealed: 0, mathlab_total: mathLabIds.size,
             mathlab_solved_ids: [], mathlab_revealed_ids: [],
             quiz_best_score: null, quiz_last_score: null, quiz_total: null, quiz_attempts: 0,
             quiz_completed_at: null, xp_earned: 0,
           };
+          const previousXp = row.xp_earned;
           const now = new Date().toISOString();
 
           if (route.endsWith("/lesson") && row.lesson_status !== "completed") {
@@ -180,11 +195,12 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
           }
           row.xp_earned = (row.lesson_completed_at ? 10 : 0) + row.mathlab_solved * 10 + (row.quiz_best_score ?? 0) * 2;
           row.updated_at = now;
-          session.progress = row;
-          return reply(res, { progress: row, xp_awarded: row.xp_earned - xp, xp_total: row.xp_earned, level: 1 });
+          session.progress.set(topic.code, row);
+          const xpAwarded = row.xp_earned - previousXp;
+          const totalXp = [...session.progress.values()].reduce((sum, entry) => sum + entry.xp_earned, 0);
+          return reply(res, { progress: row, xp_awarded: xpAwarded, xp_total: totalXp, level: 1 });
         }
 
-        if (route.startsWith("/profile/")) return fail(res, 403, "Account settings are read-only in this demo.");
         if (route === "/tts/speech") {
           const body = await readBody(req);
           const text = typeof body.text === "string" ? body.text.trim().replace(/\s+/g, " ") : "";

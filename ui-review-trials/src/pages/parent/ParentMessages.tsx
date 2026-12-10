@@ -21,7 +21,7 @@ export function ParentMessages() {
 
   return (
     <>
-      <PageHeader eyebrow="Parent portal" title="Messages" subtitle="Talk with your child's teacher." />
+      <PageHeader eyebrow="Parent portal" title="Messages" subtitle="Try messaging a sample teacher. Demo messages stay in your session." />
       {children.length === 0 ? (
         <GlassPanel><EmptyState icon={HeartHandshake} title="No child linked yet" text="Ask your school admin to link your account to your child." /></GlassPanel>
       ) : (

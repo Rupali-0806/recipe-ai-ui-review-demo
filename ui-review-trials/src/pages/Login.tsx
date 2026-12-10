@@ -208,7 +208,8 @@ export function Login() {
 
   useEffect(() => {
     if (!user) return;
-    navigate("/student/home", { replace: true });
+    const destination = user.role === "parent" ? "/parent" : user.role === "school_admin" ? "/school-admin" : "/student/home";
+    navigate(destination, { replace: true });
   }, [user, navigate]);
 
   if (authLoading) return <RaiLoader screen />;
@@ -297,7 +298,7 @@ export function Login() {
                 <motion.form key="login" onSubmit={onSubmit} className="space-y-4" noValidate {...fade}>
                   <div className="mb-5">
                     <h2 className="text-h3 font-extrabold leading-[1.05] tracking-[-0.035em]">Reviewer sign-in</h2>
-                    <p className="mt-1.5 text-ui" style={{ color: SOFT }}>Use your demo account to review the two courses.</p>
+                    <p className="mt-1.5 text-ui" style={{ color: SOFT }}>Sign in with your student, parent, or school demo account.</p>
                   </div>
 
                   <Field label="Username" icon={User}>

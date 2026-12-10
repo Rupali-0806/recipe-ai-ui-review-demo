@@ -4,8 +4,6 @@ const root = new URL("../backend/", import.meta.url);
 const read = (name) => readFile(new URL(name, root), "utf8");
 const fixtures = JSON.parse(await read("topics.json"));
 
-export const ctCode = "G6.1";
-
 const definitions = [
   { key: "ct", title: "Computational Thinking", subtitle: "Explore problems step by step", style: "ct" },
   { key: "ai_explorer", title: "AI Explorer", subtitle: "Learn from examples", style: "ai_explorer" },
@@ -28,9 +26,10 @@ export const modules = definitions.map((module) => ({
   }),
 }));
 
-export const mathLabIds = new Set((topics.get(ctCode).content.mathlab ?? []).map(({ id }) => id));
 export const scripts = new Map(await Promise.all([
   ["ct:g6-1", "lessons/numbers.js"],
+  ["ct:c-g6-fractions", "lessons/fractions.js"],
+  ["ct:c-g6-data", "lessons/bar-graphs.js"],
   ["ai:activities", "lessons/experiments.js"],
 ].map(async ([key, file]) => [key, await read(file)])));
 

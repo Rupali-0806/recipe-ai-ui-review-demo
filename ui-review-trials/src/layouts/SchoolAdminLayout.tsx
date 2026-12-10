@@ -1,6 +1,6 @@
 import { BarChart3, GraduationCap, Inbox, LayoutDashboard, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { schoolOverview } from "@/api/portal";
 import { PortalShell } from "@/components/rai/PortalShell";
 import { SchoolScopeProvider } from "@/pages/school-admin/scope";
@@ -24,7 +24,10 @@ export function SchoolAdminLayout() {
         { to: "/school-admin/classes", label: "Classes", icon: GraduationCap },
         { to: "/school-admin/join-requests", label: "Join requests", icon: Inbox, badge: waiting },
         { to: "/school-admin/stats", label: "Statistics", icon: BarChart3 },
-      ]} />
+      ]}>
+        <p className="mb-4 rounded-xl bg-k-surface-2 px-4 py-2 text-sm text-k-ink-soft">School review uses read-only sample records.</p>
+        <Outlet />
+      </PortalShell>
     </SchoolScopeProvider>
   );
 }

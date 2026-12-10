@@ -3,7 +3,7 @@ import { ctCode, mathLabIds, modules, scripts, tools, topics } from "./content.m
 import { narrate } from "./narration.mjs";
 
 const user = {
-  id: "reviewer", student_id: "demo-student", role: "student", username: "trials_reviewer",
+  id: "reviewer", student_id: "demo-student", role: "student", username: "demo_login",
   full_name: "Trials Reviewer", email: "reviewer@example.invalid", organization_name: "Demo Classroom",
 };
 
@@ -28,10 +28,10 @@ const sessionLifetime = 12 * 60 * 60 * 1000;
 const maxSessions = 128;
 
 export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
-  if (process.env.RENDER === "true" && (!password || password.length < 16)) {
-    throw new Error("Set DEMO_PASSWORD to a private reviewer password of at least 16 characters.");
+  if (process.env.RENDER === "true" && !password) {
+    throw new Error("Set DEMO_PASSWORD to the hosted reviewer password.");
   }
-  const expected = digest(password ?? "AnglesReview-Local5");
+  const expected = digest(password ?? "demo123");
   const sessions = new Map();
   const reply = (res, value) => json(res, 200, value);
   const fail = (res, code, detail) => json(res, code, { detail });
@@ -119,9 +119,9 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
         if (route === "/doubts/ask") {
           const { topic_code } = await readBody(req);
           const hints = {
-            [ctCode]: "Find the vertex and look at how far one arm turns away from the other. A quarter turn makes a right angle.",
-            target: "Collect hits and misses. Look at where the two groups land before deciding where to draw the boundary.",
-            candle: "Plot time and candle height. Use the downward trend to predict the height at a new time.",
+            [ctCode]: "Try listing factor pairs. A prime number has exactly two positive factors, one and itself. A composite number has more than two.",
+            "target-g10": "Fit a boundary using the training throws, then check how well it separates scores from misses on the throws held back for testing.",
+            "candle-g10": "Fit a line to the training measurements. Test how closely it predicts the heights you held back, then use it to estimate a new height.",
           };
           if (!Object.hasOwn(hints, topic_code)) return fail(res, 404, "Review activity not found.");
           const title = topics.get(topic_code).title;
@@ -147,6 +147,7 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
         if (["lesson", "mathlab", "quiz"].some((action) => route === `/ct/progress/${action}`)) {
           const body = await readBody(req);
           if (body.capsule_id !== ctCode) return fail(res, 404, "Sample lesson not found.");
+          if (route.endsWith("/mathlab") && mathLabIds.size === 0) return fail(res, 404, "This lesson has no MathLab.");
           const row = progress ?? {
             capsule_id: ctCode, lesson_status: "not_started", lesson_completed_at: null,
             mathlab_solved: 0, mathlab_revealed: 0, mathlab_total: mathLabIds.size,

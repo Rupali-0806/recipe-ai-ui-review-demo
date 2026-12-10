@@ -1,462 +1,140 @@
 {
   "ct": [
     {
-      "code": "G5-AN-01",
-      "title": "Discovering angles through turns and openings",
-      "grade": 5,
-      "unit": "Angles",
-      "order": 14,
+      "code": "G6.1",
+      "title": "Prime and Composite Numbers, Factors and Multiples",
+      "grade": 6,
+      "unit": "Playing with Numbers",
+      "order": 1,
       "content": {
         "lesson": {
-          "script": "ct:c-g5-angles"
+          "script": "ct:g6-1"
         },
-        "mathlab": [
-          {
-            "id": "W1",
-            "text": "A playground robot faces north. It makes 1 clockwise quarter-turns. Which direction does it face, and how many complete turns are included?",
-            "steps": [
-              {
-                "inputs": [
-                  "1",
-                  "4"
-                ],
-                "op": "write as q × 4 + r",
-                "output": "0 × 4 + 1",
-                "ordered": true,
-                "say": "4 quarter-turns make one full turn. Split the 1 quarter-turn into groups of 4 and see what is left over."
-              },
-              {
-                "inputs": [
-                  "north → east → south → west",
-                  "north",
-                  "0 × 4 + 1"
-                ],
-                "op": "advance clockwise",
-                "output": "east",
-                "ordered": true,
-                "say": "Start at north on the clockwise cycle. Move one place for each leftover quarter-turn."
-              },
-              {
-                "inputs": [
-                  "0 × 4 + 1"
-                ],
-                "op": "count complete turns",
-                "output": "0 complete turns",
-                "say": "Every group of 4 quarter-turns is a full turn. The number in front of × 4 counts the full turns."
-              }
-            ],
-            "answer": "east; 0 complete turn(s)",
-            "answerDistractors": [
-              "west; 0 complete turn(s)",
-              "east; 1 complete turn(s)",
-              "south; 0 complete turn(s)"
-            ],
-            "distractors": [
-              "west",
-              "south",
-              "1 complete turn",
-              "advance anticlockwise"
-            ]
-          },
-          {
-            "id": "W2",
-            "text": "A playground robot faces east. It makes 2 clockwise quarter-turns. Which direction does it face, and how many complete turns are included?",
-            "steps": [
-              {
-                "inputs": [
-                  "2",
-                  "4"
-                ],
-                "op": "write as q × 4 + r",
-                "output": "0 × 4 + 2",
-                "ordered": true,
-                "say": "4 quarter-turns make one full turn. Split the 2 quarter-turns into groups of 4 and see what is left over."
-              },
-              {
-                "inputs": [
-                  "north → east → south → west",
-                  "east",
-                  "0 × 4 + 2"
-                ],
-                "op": "advance clockwise",
-                "output": "west",
-                "ordered": true,
-                "say": "Start at east on the clockwise cycle. Move one place for each leftover quarter-turn."
-              },
-              {
-                "inputs": [
-                  "0 × 4 + 2"
-                ],
-                "op": "count complete turns",
-                "output": "0 complete turns",
-                "say": "Every group of 4 quarter-turns is a full turn. The number in front of × 4 counts the full turns."
-              }
-            ],
-            "answer": "west; 0 complete turn(s)",
-            "answerDistractors": [
-              "west; 2 complete turn(s)",
-              "north; 0 complete turn(s)"
-            ],
-            "distractors": [
-              "north",
-              "2 complete turns",
-              "2 × 4 + 0",
-              "advance anticlockwise"
-            ]
-          },
-          {
-            "id": "W3",
-            "text": "A playground robot faces south. It makes 3 clockwise quarter-turns. Which direction does it face, and how many complete turns are included?",
-            "steps": [
-              {
-                "inputs": [
-                  "3",
-                  "4"
-                ],
-                "op": "write as q × 4 + r",
-                "output": "0 × 4 + 3",
-                "ordered": true,
-                "say": "4 quarter-turns make one full turn. Split the 3 quarter-turns into groups of 4 and see what is left over."
-              },
-              {
-                "inputs": [
-                  "north → east → south → west",
-                  "south",
-                  "0 × 4 + 3"
-                ],
-                "op": "advance clockwise",
-                "output": "east",
-                "ordered": true,
-                "say": "Start at south on the clockwise cycle. Move one place for each leftover quarter-turn, going back to north after west."
-              },
-              {
-                "inputs": [
-                  "0 × 4 + 3"
-                ],
-                "op": "count complete turns",
-                "output": "0 complete turns",
-                "say": "Every group of 4 quarter-turns is a full turn. The number in front of × 4 counts the full turns."
-              }
-            ],
-            "answer": "east; 0 complete turn(s)",
-            "answerDistractors": [
-              "west; 0 complete turn(s)",
-              "east; 3 complete turn(s)",
-              "south; 0 complete turn(s)"
-            ],
-            "distractors": [
-              "west",
-              "3 complete turns",
-              "3 × 4 + 0",
-              "advance anticlockwise"
-            ]
-          },
-          {
-            "id": "W4",
-            "text": "A playground robot faces west. It makes 4 clockwise quarter-turns. Which direction does it face, and how many complete turns are included?",
-            "steps": [
-              {
-                "inputs": [
-                  "4",
-                  "4"
-                ],
-                "op": "write as q × 4 + r",
-                "output": "1 × 4 + 0",
-                "ordered": true,
-                "say": "4 quarter-turns make one full turn. Split the 4 quarter-turns into groups of 4 and see what is left over."
-              },
-              {
-                "inputs": [
-                  "north → east → south → west",
-                  "west",
-                  "1 × 4 + 0"
-                ],
-                "op": "advance clockwise",
-                "output": "west",
-                "ordered": true,
-                "say": "Full turns bring the robot back to where it began. Move one place clockwise for each leftover quarter-turn."
-              },
-              {
-                "inputs": [
-                  "1 × 4 + 0"
-                ],
-                "op": "count complete turns",
-                "output": "1 complete turn",
-                "say": "Every group of 4 quarter-turns is a full turn. The number in front of × 4 counts the full turns."
-              }
-            ],
-            "answer": "west; 1 complete turn(s)",
-            "answerDistractors": [
-              "west; 4 complete turn(s)",
-              "north; 1 complete turn(s)"
-            ],
-            "distractors": [
-              "north",
-              "4 complete turns",
-              "0 × 4 + 1",
-              "advance anticlockwise"
-            ]
-          },
-          {
-            "id": "W5",
-            "text": "A playground robot faces north. It makes 5 clockwise quarter-turns. Which direction does it face, and how many complete turns are included?",
-            "steps": [
-              {
-                "inputs": [
-                  "5",
-                  "4"
-                ],
-                "op": "write as q × 4 + r",
-                "output": "1 × 4 + 1",
-                "ordered": true,
-                "say": "4 quarter-turns make one full turn. Split the 5 quarter-turns into groups of 4 and see what is left over."
-              },
-              {
-                "inputs": [
-                  "north → east → south → west",
-                  "north",
-                  "1 × 4 + 1"
-                ],
-                "op": "advance clockwise",
-                "output": "east",
-                "ordered": true,
-                "say": "A full turn brings the robot back to north. Then move one place clockwise for each leftover quarter-turn."
-              },
-              {
-                "inputs": [
-                  "1 × 4 + 1"
-                ],
-                "op": "count complete turns",
-                "output": "1 complete turn",
-                "say": "Every group of 4 quarter-turns is a full turn. The number in front of × 4 counts the full turns."
-              }
-            ],
-            "answer": "east; 1 complete turn(s)",
-            "answerDistractors": [
-              "west; 1 complete turn(s)",
-              "east; 5 complete turn(s)",
-              "south; 1 complete turn(s)"
-            ],
-            "distractors": [
-              "west",
-              "south",
-              "5 complete turns",
-              "advance anticlockwise"
-            ]
-          },
-          {
-            "id": "W6",
-            "text": "A playground robot faces east. It makes 6 clockwise quarter-turns. Which direction does it face, and how many complete turns are included?",
-            "steps": [
-              {
-                "inputs": [
-                  "6",
-                  "4"
-                ],
-                "op": "write as q × 4 + r",
-                "output": "1 × 4 + 2",
-                "ordered": true,
-                "say": "4 quarter-turns make one full turn. Split the 6 quarter-turns into groups of 4 and see what is left over."
-              },
-              {
-                "inputs": [
-                  "north → east → south → west",
-                  "east",
-                  "1 × 4 + 2"
-                ],
-                "op": "advance clockwise",
-                "output": "west",
-                "ordered": true,
-                "say": "A full turn brings the robot back to east. Then move one place clockwise for each leftover quarter-turn."
-              },
-              {
-                "inputs": [
-                  "1 × 4 + 2"
-                ],
-                "op": "count complete turns",
-                "output": "1 complete turn",
-                "say": "Every group of 4 quarter-turns is a full turn. The number in front of × 4 counts the full turns."
-              }
-            ],
-            "answer": "west; 1 complete turn(s)",
-            "answerDistractors": [
-              "west; 6 complete turn(s)",
-              "north; 1 complete turn(s)"
-            ],
-            "distractors": [
-              "north",
-              "6 complete turns",
-              "2 × 4 + 1",
-              "advance anticlockwise"
-            ]
-          },
-          {
-            "id": "W7",
-            "text": "A playground robot faces south. It makes 7 clockwise quarter-turns. Which direction does it face, and how many complete turns are included?",
-            "steps": [
-              {
-                "inputs": [
-                  "7",
-                  "4"
-                ],
-                "op": "write as q × 4 + r",
-                "output": "1 × 4 + 3",
-                "ordered": true,
-                "say": "4 quarter-turns make one full turn. Split the 7 quarter-turns into groups of 4 and see what is left over."
-              },
-              {
-                "inputs": [
-                  "north → east → south → west",
-                  "south",
-                  "1 × 4 + 3"
-                ],
-                "op": "advance clockwise",
-                "output": "east",
-                "ordered": true,
-                "say": "A full turn brings the robot back to south. Then move one place clockwise for each leftover quarter-turn."
-              },
-              {
-                "inputs": [
-                  "1 × 4 + 3"
-                ],
-                "op": "count complete turns",
-                "output": "1 complete turn",
-                "say": "Every group of 4 quarter-turns is a full turn. The number in front of × 4 counts the full turns."
-              }
-            ],
-            "answer": "east; 1 complete turn(s)",
-            "answerDistractors": [
-              "west; 1 complete turn(s)",
-              "east; 7 complete turn(s)",
-              "south; 1 complete turn(s)"
-            ],
-            "distractors": [
-              "west",
-              "7 complete turns",
-              "3 × 4 + 1",
-              "advance anticlockwise"
-            ]
-          }
-        ],
+        "mathlab": null,
         "quiz": [
           {
-            "q": "Start facing north and make 2 clockwise quarter-turns. Which way do you face, and how many complete turns?",
-            "a": "South; 0 complete turns",
+            "q": "Which list gives every factor of 12?",
+            "a": "1, 2, 3, 4, 6, 12",
             "d": [
-              "East; 0 complete turns",
-              "West; 0 complete turns",
-              "South; 1 complete turn"
+              "2, 3, 4, 6",
+              "1, 2, 3, 4, 6",
+              "12, 24, 36, 48"
             ],
-            "why": "North → East → South: two quarter-turns make a half-turn, not yet a full turn."
+            "why": "The factor pairs 1 × 12, 2 × 6 and 3 × 4 give every factor."
           },
           {
-            "q": "Start facing east and make 3 clockwise quarter-turns. Which way do you face, and how many complete turns?",
-            "a": "North; 0 complete turns",
+            "q": "A teacher splits 24 students into equal teams with nobody left over. Which list gives every possible team size (every factor of 24)?",
+            "a": "1, 2, 3, 4, 6, 8, 12, 24",
             "d": [
-              "South; 0 complete turns",
-              "West; 0 complete turns",
-              "North; 1 complete turn"
+              "2, 3, 4, 6, 8, 12",
+              "1, 2, 3, 4, 6, 12, 24",
+              "24, 48, 72, 96"
             ],
-            "why": "East → South → West → North: three quarter-turns, still short of a full turn (four)."
+            "why": "Factor pairs: 1 × 24, 2 × 12, 3 × 8 and 4 × 6."
           },
           {
-            "q": "Start facing south and make 4 clockwise quarter-turns. Which way do you face, and how many complete turns?",
-            "a": "South; 1 complete turn",
+            "q": "Is 24 prime or composite?",
+            "a": "Composite — it has more than two factors",
             "d": [
-              "North; 1 complete turn",
-              "South; 0 complete turns",
-              "West; 1 complete turn"
+              "Prime — it is even",
+              "Prime — it has exactly two factors",
+              "Neither prime nor composite"
             ],
-            "why": "Four quarter-turns make one full turn, bringing you back to south."
+            "why": "24 has eight factors; a prime has exactly two."
           },
           {
-            "q": "Start facing west and make 5 clockwise quarter-turns. Which way do you face, and how many complete turns?",
-            "a": "North; 1 complete turn",
+            "q": "Is 5 a prime number?",
+            "a": "Yes — its only factors are 1 and 5",
             "d": [
-              "South; 1 complete turn",
-              "West; 1 complete turn",
-              "North; 0 complete turns"
+              "No — it is odd",
+              "No — it has three factors",
+              "Neither — 5 is too small"
             ],
-            "why": "Four quarter-turns bring you back to west (1 full turn); one more clockwise quarter-turn faces north."
+            "why": "Exactly two distinct factors makes a number prime."
           },
           {
-            "q": "Start facing north and make 6 clockwise quarter-turns. Which way do you face, and how many complete turns?",
-            "a": "South; 1 complete turn",
+            "q": "Classify the number cards 1, 7 and 15.",
+            "a": "1: neither · 7: prime · 15: composite",
             "d": [
-              "North; 1 complete turn",
-              "South; 2 complete turns",
-              "East; 1 complete turn"
+              "1: prime · 7: prime · 15: composite",
+              "1: neither · 7: composite · 15: prime",
+              "1: composite · 7: prime · 15: prime"
             ],
-            "why": "6 = 4 + 2: one full turn back to north, then a half-turn to south."
+            "why": "1 has one factor (neither); 7 has 1 and 7 (prime); 15 has 1, 3, 5 and 15 (composite)."
           },
           {
-            "q": "Start facing east and make 7 clockwise quarter-turns. Which way do you face, and how many complete turns?",
-            "a": "North; 1 complete turn",
+            "q": "Starting together, a bell rings every 6 minutes. At which times does it ring?",
+            "a": "0, 6, 12, 18, 24, … minutes",
             "d": [
-              "South; 1 complete turn",
-              "West; 1 complete turn",
-              "North; 2 complete turns"
+              "1, 2, 3, 6 minutes",
+              "6, 10, 14, 18 minutes",
+              "0, 6, 36, 216 minutes"
             ],
-            "why": "7 = 4 + 3: one full turn back to east, then three more quarter-turns: south, west, north."
+            "why": "The ring times are the multiples of 6."
           },
           {
-            "q": "Start facing south and make 8 clockwise quarter-turns. Which way do you face, and how many complete turns?",
-            "a": "South; 2 complete turns",
-            "d": [
-              "North; 2 complete turns",
-              "South; 1 complete turn",
-              "North; 1 complete turn"
-            ],
-            "why": "8 quarter-turns = 2 full turns, so you end where you started: south."
-          },
-          {
-            "q": "How many quarter-turns make a half-turn?",
-            "a": "2",
+            "q": "Which of 4, 6, 8 and 12 is a factor of 18?",
+            "a": "6",
             "d": [
               "4",
-              "1",
-              "3"
+              "8",
+              "12"
             ],
-            "why": "Two quarters make a half."
+            "why": "18 ÷ 6 = 3 exactly; the others leave a remainder."
           },
           {
-            "q": "What do the two arms of an angle share?",
-            "a": "A common endpoint, called the vertex",
+            "q": "Is 1 a prime number?",
+            "a": "No — it has only one factor",
             "d": [
-              "The same length",
-              "A common middle point",
-              "Nothing — they are parallel"
+              "Yes — it is the smallest number",
+              "Yes — it divides only by itself",
+              "No — it is composite"
             ],
-            "why": "An angle is formed by two arms that start from the same point, its vertex."
+            "why": "A prime needs exactly two different factors; 1 has just one."
           },
           {
-            "q": "Face east and turn anticlockwise one quarter-turn. Which way do you face?",
-            "a": "North",
+            "q": "Is 2 a prime number?",
+            "a": "Yes — it has exactly two factors, 1 and 2",
             "d": [
-              "South",
-              "West",
-              "East"
+              "No — prime numbers are odd",
+              "No — it is composite",
+              "It is neither"
             ],
-            "why": "Anticlockwise goes the opposite way to clock hands: from east it turns up to north."
+            "why": "2 is the only even prime."
+          },
+          {
+            "q": "3 is a factor of 12. What does that make 12 for 3?",
+            "a": "A multiple of 3",
+            "d": [
+              "A factor of 3",
+              "A prime of 3",
+              "A remainder of 3"
+            ],
+            "why": "Four groups of three make twelve: 12 = 3 × 4."
           }
+        ],
+        "practiceTopics": [
+          "Factors and Multiples",
+          "Prime and Composite Numbers"
         ]
       }
     }
   ],
   "ai_explorer": [
     {
-      "code": "target",
-      "title": "Target board",
-      "grade": null,
+      "code": "target-g10",
+      "title": "Target board · Grade 10",
+      "grade": 10,
       "unit": null,
-      "order": 4,
+      "order": 10,
       "content": {
         "activity": {
           "script": "ai:activities",
           "id": "target",
           "type": "C",
           "icon": "🎯",
-          "kind": "class"
+          "kind": "class",
+          "grade": 10
         },
         "guide": {
           "question": "Which part of the target board gives a score?",
@@ -480,18 +158,19 @@
       }
     },
     {
-      "code": "candle",
-      "title": "Burning candle",
-      "grade": null,
+      "code": "candle-g10",
+      "title": "Burning candle · Grade 10",
+      "grade": 10,
       "unit": null,
-      "order": 14,
+      "order": 65,
       "content": {
         "activity": {
           "script": "ai:activities",
           "id": "candle",
           "type": "R",
           "icon": "🕯️",
-          "kind": "number"
+          "kind": "number",
+          "grade": 10
         },
         "guide": {
           "question": "How short will the candle be after it burns for more hours?",

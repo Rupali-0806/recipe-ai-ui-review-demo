@@ -29,7 +29,8 @@ async function serve(req, res) {
       return;
     }
     const exists = (await stat(file).catch(() => null))?.isFile();
-    const target = exists ? file : extname(path) ? null : index;
+    const pageRequest = !extname(path) || req.headers.accept?.includes("text/html");
+    const target = exists ? file : pageRequest ? index : null;
     if (!target) {
       res.writeHead(404).end("Not found");
       return;

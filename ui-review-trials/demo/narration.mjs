@@ -67,17 +67,29 @@ async function generate(text) {
   return encodeWav(clips, voice.sampleRate);
 }
 
-export function narrate(text) {
+export function narrate(text, signal) {
   const cached = clips.get(text);
   if (cached) {
     clips.delete(text);
     clips.set(text, cached);
     return Promise.resolve(cached);
   }
-  if (pending.has(text)) return pending.get(text);
+  const active = (job) => [...job.signals].some((listener) => !listener.aborted);
+  const existing = pending.get(text);
+  if (existing && active(existing)) {
+    existing.signals.add(signal);
+    return existing.request;
+  }
+  for (const [key, job] of pending) {
+    if (!active(job)) pending.delete(key);
+  }
   if (pending.size >= 16) return Promise.reject(new Error("Narration queue is full."));
 
-  const request = queue.then(() => generate(text)).then((wav) => {
+  const job = { signals: new Set([signal]), request: null };
+  const request = queue.then(() => {
+    if (!active(job)) throw new Error("The narration request ended.");
+    return generate(text);
+  }).then((wav) => {
     if (wav.length <= cacheLimit) {
       while (cacheBytes + wav.length > cacheLimit) {
         const oldest = clips.keys().next().value;
@@ -88,8 +100,11 @@ export function narrate(text) {
       cacheBytes += wav.length;
     }
     return wav;
-  }).finally(() => pending.delete(text));
-  pending.set(text, request);
+  }).finally(() => {
+    if (pending.get(text) === job) pending.delete(text);
+  });
+  job.request = request;
+  pending.set(text, job);
   queue = request.catch(() => {});
   return request;
 }

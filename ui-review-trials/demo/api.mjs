@@ -190,8 +190,12 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
           if (!text || text.length > 1200 || text.includes("\0") || /\S{136}/.test(text)) {
             return fail(res, 400, "Narration text must contain 1 to 1200 characters.");
           }
+          const controller = new AbortController();
+          const disconnect = () => controller.abort();
+          res.once("close", disconnect);
           try {
-            const audio = await narrate(text);
+            const audio = await narrate(text, controller.signal);
+            if (res.destroyed) return;
             res.writeHead(200, {
               "Content-Type": "audio/wav",
               "Content-Length": audio.byteLength,
@@ -199,8 +203,11 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
             });
             return res.end(audio);
           } catch (error) {
+            if (res.destroyed) return;
             console.error("Demo narration failed:", error);
             return fail(res, 503, "Narration is temporarily unavailable.");
+          } finally {
+            res.off("close", disconnect);
           }
         }
       }

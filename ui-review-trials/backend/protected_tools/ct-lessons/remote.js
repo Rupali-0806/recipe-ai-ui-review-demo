@@ -69,8 +69,15 @@
     }
     return p;
   }
-  // Fetch the next few sentences while one is playing, so there is no gap between them.
-  function prefetch(texts) { texts.slice(0, 3).forEach(t => clip(t)); }
+  // Keep one upcoming sentence ready while the current one plays.
+  let prefetching = false;
+  function prefetch(texts) {
+    if (prefetching) return;
+    const next = texts.find(t => !clips.has(t));
+    if (!next) return;
+    prefetching = true;
+    clip(next).finally(() => { prefetching = false; });
+  }
 
   let audio = null;
   const AppVoice = {

@@ -50,6 +50,7 @@ export class TeacherVoice {
 
   private kokoroOk = true;
   private cache = new Map<string, Promise<Blob | null>>();
+  private prefetching = false;
   private audio: HTMLAudioElement | null = null;
   private finish: ((r: SayResult) => void) | null = null;
   private timer: number | null = null;
@@ -78,8 +79,11 @@ export class TeacherVoice {
 
   /** Start fetching sentences that are coming up, so they play without a pause. */
   prefetch(lines: string[]) {
-    if (this.muted || !this.kokoroOk) return;
-    for (const l of lines) this.fetch(l);
+    if (this.muted || !this.kokoroOk || this.prefetching) return;
+    const next = lines.find((line) => !this.cache.has(line));
+    if (!next) return;
+    this.prefetching = true;
+    void this.fetch(next).finally(() => { this.prefetching = false; });
   }
 
   private fetch(text: string) {

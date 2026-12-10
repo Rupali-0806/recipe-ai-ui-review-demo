@@ -1,0 +1,237 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Senior look (grades 9–10): a sleek study app.
+
+   The senior look shares its screens with the junior look (lessons, MathLab,
+   quiz, Ask Rio, progress, badges, profile) and gets its own feel from this
+   sheet alone: the same k-* token names re-pointed at a cool neutral palette
+   with one indigo accent, Inter instead of Lexend, 1px borders, tighter
+   corners, soft shadows instead of chunky "toy" lips, and calmer motion.
+
+   Contrast: ink on surface ≥ 14:1 in both modes; soft ink ≥ 5:1; every
+   coloured button carries white or deep ink text at ≥ 4.5:1.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root[data-ui="senior"] {
+  --k-bg-top: var(--page);
+  --k-bg-mid: var(--page);
+  --k-bg-bottom: var(--page);
+  --k-surface: 255 255 255;
+  --k-surface-2: 245 246 250;
+  --k-surface-3: 233 235 243;
+  --k-border: 226 229 238;
+  --k-ink: 17 20 39;
+  --k-ink-soft: 82 89 114;
+  --k-ink-faint: 98 105 129;
+
+  --k-primary: var(--brand);
+  --k-on-primary: var(--brand-on);
+  --k-primary-ink: var(--brand-ink);
+  --k-primary-lip: var(--brand-lip);
+  --k-primary-soft: var(--brand-soft);
+  --k-sun: 245 166 35;
+  --k-sun-lip: 217 119 6;
+  --k-sun-soft: 254 243 214;
+  --k-sun-ink: 146 64 14;
+  --k-mint: 16 185 129;
+  --k-mint-lip: 5 150 105;
+  --k-mint-soft: 214 247 233;
+  --k-mint-ink: 4 120 87;
+  --k-coral: 244 63 94;
+  --k-coral-lip: 225 29 72;
+  --k-coral-soft: 255 228 232;
+  --k-coral-ink: 190 18 60;
+  --k-sky: 14 165 233;
+  --k-sky-lip: 2 132 199;
+  --k-sky-soft: 224 242 254;
+  --k-sky-ink: 3 105 161;
+  --k-teal: 20 184 166;
+  --k-teal-lip: 13 148 136;
+  --k-teal-soft: 210 248 241;
+
+  --k-shadow: 15 23 42;
+  --k-card-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 10px 28px -16px rgb(15 23 42 / 0.16);
+  --k-pop-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 24px 48px -20px rgb(15 23 42 / 0.28);
+  --k-glass: rgb(255 255 255 / 0.78);
+  --k-glass-border: rgb(15 23 42 / 0.07);
+  /* No toy-button lips in this look: every "0 Npx 0" lip shadow collapses. */
+  --k-lip: 0;
+}
+
+:root[data-ui="senior"][data-theme="dark"] {
+  --k-bg-top: 9 11 20;
+  --k-bg-mid: 9 11 20;
+  --k-bg-bottom: 12 14 26;
+  --k-surface: 18 21 35;
+  --k-surface-2: 25 28 45;
+  --k-surface-3: 35 39 60;
+  --k-border: 40 44 66;
+  --k-ink: 236 238 246;
+  --k-ink-soft: 165 171 194;
+  --k-ink-faint: 146 152 178;
+
+  --k-primary: var(--brand-d);
+  --k-on-primary: var(--brand-d-on);
+  --k-primary-ink: var(--brand-d-ink);
+  --k-primary-lip: var(--brand-d-lip);
+  --k-primary-soft: var(--brand-d-soft);
+  --k-sun-soft: 64 45 14;
+  --k-sun-ink: 252 211 77;
+  --k-mint-soft: 8 56 44;
+  --k-mint-ink: 110 231 183;
+  --k-coral-soft: 74 20 36;
+  --k-coral-ink: 253 164 175;
+  --k-sky-soft: 9 46 72;
+  --k-sky-ink: 125 211 252;
+  --k-teal-soft: 9 58 56;
+
+  --k-shadow: 0 0 0;
+  --k-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 14px 32px -18px rgb(0 0 0 / 0.7);
+  --k-pop-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 28px 56px -22px rgb(0 0 0 / 0.85);
+  --k-glass: rgb(18 21 35 / 0.74);
+  --k-glass-border: rgb(255 255 255 / 0.07);
+}
+
+/* ── Type: Inter everywhere, slightly tighter headings ─────────────────── */
+:root[data-ui="senior"] body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-feature-settings: "cv11", "ss01", "ss03";
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  background: rgb(var(--k-bg-mid));
+  color: rgb(var(--k-ink));
+}
+:root[data-ui="senior"] :is(.font-kid, .font-kidbody, .k-display, .k-btn, .rai-loader-label) { font-family: "Inter", system-ui, sans-serif; }
+:root[data-ui="senior"] :is(.font-kid, .k-display) { letter-spacing: -0.022em; }
+:root[data-ui="senior"] .k-btn { letter-spacing: -0.006em; }
+:root[data-ui="senior"] :is(.font-extrabold) { font-weight: 700; }
+:root[data-ui="senior"] .tabular-nums { font-feature-settings: "tnum", "cv11"; }
+
+/* ── Buttons: flat colour, a faint inner highlight, a soft coloured glow ── */
+:root[data-ui="senior"] .k-btn {
+  border-radius: 12px; padding: 0.6rem 1.1rem; min-height: 44px; font-weight: 600; font-size: 0.95rem;
+  border: 1px solid rgb(var(--face));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(var(--k-shadow) / 0.16), 0 8px 18px -10px rgb(var(--face) / 0.75);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, filter 0.14s ease;
+}
+:root[data-ui="senior"] .k-btn:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 4px rgb(var(--k-shadow) / 0.14), 0 12px 24px -12px rgb(var(--face) / 0.8); }
+:root[data-ui="senior"] .k-btn:active { transform: translateY(0) scale(0.985); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(var(--k-shadow) / 0.2); }
+:root[data-ui="senior"] .k-btn:disabled { filter: saturate(0.4) opacity(0.5); }
+:root[data-ui="senior"] .k-btn-sm { border-radius: 10px; min-height: 36px; padding: 0.4rem 0.85rem; font-size: 0.875rem; }
+:root[data-ui="senior"] .k-btn-lg { border-radius: 14px; min-height: 52px; padding: 0.8rem 1.5rem; font-size: 1.02rem; }
+:root[data-ui="senior"] .k-btn-sun { --txt: 69 39 0; }
+:root[data-ui="senior"] .k-btn-ghost { --face: var(--k-surface); --txt: var(--k-ink); border-color: rgb(var(--k-border)); box-shadow: 0 1px 2px rgb(var(--k-shadow) / 0.06); }
+:root[data-ui="senior"] .k-btn-ghost:hover { background: rgb(var(--k-surface-2)); filter: none; box-shadow: 0 1px 2px rgb(var(--k-shadow) / 0.08); }
+
+:root[data-ui="senior"] .k-icon-btn {
+  width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgb(var(--k-border));
+  box-shadow: 0 1px 2px rgb(var(--k-shadow) / 0.06); transition: background-color 0.14s ease, transform 0.14s ease;
+}
+:root[data-ui="senior"] .k-icon-btn:hover { background: rgb(var(--k-surface-2)); }
+:root[data-ui="senior"] .k-icon-btn:active { transform: scale(0.96); box-shadow: none; }
+
+/* ── Surfaces ───────────────────────────────────────────────────────────── */
+:root[data-ui="senior"] .k-card { border-width: 1px; border-radius: 16px; }
+:root[data-ui="senior"] .k-glass { border-width: 1px; backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); }
+:root[data-ui="senior"] .k-tile { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+:root[data-ui="senior"] .k-tile:hover { transform: translateY(-2px); border-color: rgb(var(--tone, var(--k-primary)) / 0.45); box-shadow: 0 0 0 3px rgb(var(--tone, var(--k-primary)) / 0.08), 0 18px 36px -20px rgb(var(--tone, var(--k-primary)) / 0.5); }
+:root[data-ui="senior"] .k-tile:active { transform: translateY(0) scale(0.99); }
+:root[data-ui="senior"] .k-tile:hover .k-tile-art { transform: scale(1.04); }
+:root[data-ui="senior"] .k-tile-art { transition: transform 0.25s ease; }
+
+/* Thick 2px outlines from the junior look read as 1.5px here. */
+:root[data-ui="senior"] .border-2 { border-width: 1.5px; }
+
+/* The corner scale: the junior look's big friendly radii, tightened. */
+:root[data-ui="senior"] :is(.rounded-\[14px\]) { border-radius: 10px; }
+:root[data-ui="senior"] :is(.rounded-\[16px\], .rounded-\[18px\]) { border-radius: 12px; }
+:root[data-ui="senior"] :is(.rounded-\[20px\], .rounded-\[22px\], .rounded-3xl) { border-radius: 14px; }
+:root[data-ui="senior"] :is(.rounded-\[24px\], .rounded-\[26px\], .rounded-\[28px\]) { border-radius: 16px; }
+:root[data-ui="senior"] :is(.rounded-\[30px\], .rounded-\[32px\], .rounded-\[36px\], .rounded-\[40px\]) { border-radius: 20px; }
+:root[data-ui="senior"] :is(.\!rounded-\[22px\], .\!rounded-\[24px\], .\!rounded-\[28px\]) { border-radius: 16px !important; }
+
+/* ── Small motions are calmer here ──────────────────────────────────────── */
+:root[data-ui="senior"] .k-bob { animation-duration: 7s; }
+
+/* ── Ask Rio floating button ────────────────────────────────────────────── */
+:root[data-ui="senior"] .ask-rio-fab {
+  border-radius: 14px !important; padding: 5px 14px 5px 5px !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 14px 30px -14px rgb(var(--k-primary) / 0.9) !important;
+}
+:root[data-ui="senior"] .ask-rio-name { font-family: "Inter", system-ui, sans-serif !important; font-size: 0.95rem !important; }
+
+/* ── Background: a quiet mesh with a faint dot grid (ui/senior/Backdrop) ── */
+.s-grid {
+  background-image: radial-gradient(rgb(var(--k-ink) / 0.09) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, #000 30%, transparent 85%);
+}
+:root[data-theme="dark"] .s-grid { background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.2px); }
+.s-aurora { filter: blur(80px); will-change: transform; animation: s-drift 46s ease-in-out infinite; }
+.s-aurora-b { animation-duration: 58s; animation-direction: reverse; }
+@keyframes s-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(5vmax, 3vmax) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .s-aurora { animation: none; } }
+
+/* Keyboard hint chips (⌘K style) */
+.s-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; border: 1px solid rgb(var(--k-border)); background: rgb(var(--k-surface-2)); font-size: 11px; font-weight: 600; color: rgb(var(--k-ink-faint)); }
+
+/* The teacher-notes bell sits in a bordered slot in the senior top bar. */
+.s-bell button { background: transparent !important; color: rgb(var(--k-ink)) !important; }
+.s-bell button:hover { background: rgb(var(--k-surface-2)) !important; }
+
+/* Lesson cards: a thinner status line along the bottom edge. */
+:root[data-ui="senior"] .k-status-edge { height: 3px; }
+
+/* ── Monospace accents (clock, codes, numbers) ──────────────────────────── */
+.font-mono-s { font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; letter-spacing: -0.02em; }
+
+/* ── Studio panels ──────────────────────────────────────────────────────────
+   The senior look's signature surface: a deep graphite panel lit by a soft
+   coloured glow (--s-glow, the module's colour) with a fine grid fading out
+   across it — in light and dark mode alike. Used for the home hero, the
+   module banners and the page headers (.k-hero). Inside a panel the k-*
+   tokens switch to their night values, so shared markup reads correctly. */
+:root[data-ui="senior"] :is(.s-studio, .k-hero) {
+  --k-surface: 26 29 50; --k-surface-2: 33 37 62; --k-surface-3: 48 53 84; --k-border: 58 63 98;
+  --k-ink: 246 247 252; --k-ink-soft: 198 202 226; --k-ink-faint: 142 148 182;
+  --k-primary: var(--brand-d);
+  --k-on-primary: var(--brand-d-on);
+  --k-primary-ink: var(--brand-d-ink); --k-primary-soft: var(--brand-d-soft);
+  --k-sun-soft: 72 52 14; --k-sun-ink: 252 211 77; --k-mint-soft: 10 70 54; --k-mint-ink: 120 235 190;
+  --k-coral-soft: 82 24 42; --k-coral-ink: 253 164 175; --k-sky-soft: 12 52 82; --k-sky-ink: 125 211 252; --k-teal-soft: 10 64 62;
+  position: relative; isolation: isolate; color: rgb(var(--k-ink));
+  background:
+    radial-gradient(70% 95% at 0% 0%, rgb(var(--s-glow, 88 80 236) / 0.55), transparent 62%),
+    radial-gradient(55% 85% at 100% 100%, rgb(var(--s-glow-2, 20 184 166) / 0.32), transparent 62%),
+    linear-gradient(180deg, #161a30 0%, #0d0f1e 100%);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 34px 60px -38px rgb(15 23 42 / 0.75);
+}
+:root[data-ui="senior"] :is(.s-studio, .k-hero)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background-image: linear-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 90% at 70% 20%, #000 15%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 90% at 70% 20%, #000 15%, transparent 75%);
+}
+/* Frosted chips and tiles that sit on a studio panel. */
+.s-glass-dark { background: rgb(255 255 255 / 0.07); border: 1px solid rgb(255 255 255 / 0.12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+/* A white button for use on studio panels. */
+:root[data-ui="senior"] .k-btn-white { --face: 255 255 255; --txt: 17 20 39; box-shadow: 0 10px 28px -12px rgb(255 255 255 / 0.45); }
+:root[data-ui="senior"] .k-btn-white:hover { box-shadow: 0 14px 32px -12px rgb(255 255 255 / 0.55); }
+/* Name in the hero greeting: a quiet light-to-accent sheen. */
+.s-sheen { background: linear-gradient(100deg, #ffffff 10%, #c9c5ff 55%, #8ff0dc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Rio's holographic base: dashes travelling round the outer ring. */
+.s-orbit { animation: s-orbit 7s linear infinite; }
+@keyframes s-orbit { to { stroke-dashoffset: -90; } }
+@media (prefers-reduced-motion: reduce) { .s-orbit { animation: none; } }
+/* The junior headers' big pastel blobs give way to the studio glow. */
+:root[data-ui="senior"] .k-hero > span[aria-hidden="true"].rounded-full { display: none; }
+
+/* Search fields in the senior look: a crisp 1px field with an accent ring on focus. */
+:root[data-ui="senior"] label:has(> input[type=search]) { height: 44px; border-width: 1px; border-radius: 12px; }
+
+/* Numbers set as display figures (stats, scores, rings) use the mono face. */
+:root[data-ui="senior"] .font-kid.tabular-nums { font-family: "JetBrains Mono", ui-monospace, monospace; letter-spacing: -0.03em; }
+/* Page-header kickers ("Your journey", "Trophy room") read as small mono labels. */
+:root[data-ui="senior"] .k-hero p.uppercase { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; font-weight: 500; letter-spacing: 0.18em; color: rgb(var(--k-ink-faint)); }
+:root[data-ui="senior"] .k-hero h1 { font-weight: 600; letter-spacing: -0.03em; }

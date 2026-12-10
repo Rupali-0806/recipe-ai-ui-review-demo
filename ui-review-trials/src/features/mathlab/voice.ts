@@ -1,0 +1,200 @@
+// The MathLab and quiz guide's voice: the app's narration voice (recorded on
+// the server, the same audio for every student), or the browser's built-in
+// speech synthesis when asked for or when the voice service can't be reached,
+// with maths turned into words a text-to-speech voice reads correctly
+// ("3/5" -> "3 over 5", "−" -> "minus") — otherwise "3/5" is often read as a date.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { voiceClip } from "@/features/generated/registry";
+
+const PREFS = [
+  /Neerja.*Natural|Aria.*Natural|Jenny.*Natural|Ava.*Natural|Emma.*Natural|Libby.*Natural|Sonia.*Natural/i,
+  /Natural/i,
+  /Zira|Heera|Samantha|Karen|Google UK English Female|Google US English/i,
+];
+
+function pickVoice(): SpeechSynthesisVoice | null {
+  const voices = window.speechSynthesis?.getVoices().filter((v) => /^en/i.test(v.lang)) ?? [];
+  for (const re of PREFS) {
+    const v = voices.find((x) => re.test(x.name));
+    if (v) return v;
+  }
+  return voices[0] ?? null;
+}
+
+/** Rewrites maths notation into words for the speech engine. */
+export function speakable(text: string) {
+  return text
+    .replace(/(\d+) (\d+)\/(\d+)/g, "$1 and $2 over $3")
+    .replace(/(\d+)\/(\d+)/g, "$1 over $2")
+    .replace(/−|(?<=\d)\s*-\s*(?=\d)/g, " minus ")
+    .replace(/×/g, " times ")
+    .replace(/÷/g, " divided by ")
+    .replace(/≠/g, " is not equal to ")
+    .replace(/≤/g, " is at most ")
+    .replace(/</g, " is less than ")
+    .replace(/>/g, " is greater than ")
+    .replace(/=/g, " equals ")
+    .replace(/°/g, " degrees")
+    .replace(/→/g, ", then ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const VOICE_KEY = "mathlab:voice";
+
+/** Roughly how long a line takes to read, for moving on when the voice is off. */
+function readingMs(text: string) {
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return Math.max(1500, 800 + (words / 2.6) * 1000);
+}
+
+type SayOptions = {
+  /** Called once the lines have been spoken — or, with the voice off or
+   *  blocked, once they've had time to be read — so a guide can move on by
+   *  itself. Not called if something else is said first. */
+  onEnd?: () => void;
+};
+
+/** Rai's voice: speaks a queue of lines in the background. `say` replaces
+ *  whatever is being spoken. The line on screen (`caption`) updates even
+ *  when the voice is off or unavailable, so the guide always works as text
+ *  too. Browsers refuse to speak until the student has tapped the page;
+ *  then `blocked` is true and `unblock()` (from a tap) replays the line. */
+export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {}) {
+  // appVoice: speak with the app's recorded Kokoro voice (the same audio for
+  // every student) instead of the browser's built-in voice.
+  const supported = appVoice || (typeof window !== "undefined" && "speechSynthesis" in window);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const appVoiceRef = useRef(appVoice);
+  appVoiceRef.current = appVoice;
+  const [enabled, setEnabled] = useState(() => {
+    try { return localStorage.getItem(VOICE_KEY) !== "off"; } catch { return true; }
+  });
+  const [caption, setCaption] = useState("");
+  const [speaking, setSpeaking] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const voiceRef = useRef<SpeechSynthesisVoice | null>(null);
+  const tokenRef = useRef(0);
+  const timerRef = useRef<number | null>(null);
+  const lastRef = useRef<{ lines: string[]; opts: SayOptions }>({ lines: [], opts: {} });
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
+
+  useEffect(() => {
+    if (!supported) return;
+    const load = () => { voiceRef.current = pickVoice(); };
+    load();
+    window.speechSynthesis.addEventListener("voiceschanged", load);
+    return () => {
+      window.speechSynthesis.removeEventListener("voiceschanged", load);
+      window.speechSynthesis.cancel();
+    };
+  }, [supported]);
+  useEffect(() => () => { if (timerRef.current) window.clearTimeout(timerRef.current); }, []);
+
+  const clearTimer = () => { if (timerRef.current) { window.clearTimeout(timerRef.current); timerRef.current = null; } };
+
+  const stop = useCallback(() => {
+    tokenRef.current++;
+    clearTimer();
+    lastRef.current = { lines: [], opts: {} };
+    audioRef.current?.pause();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setSpeaking(false);
+  }, []);
+
+  const say = useCallback((lines: string[], opts: SayOptions = {}) => {
+    const token = ++tokenRef.current;
+    clearTimer();
+    const queue = lines.filter(Boolean);
+    audioRef.current?.pause();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (queue.length === 0) return;
+    lastRef.current = { lines: queue, opts };
+    setCaption(queue.join(" "));
+    // Voice off, unavailable or not allowed yet: show the words and move on
+    // after the time it takes to read them.
+    let silent = false;
+    const silently = () => {
+      if (silent) return;
+      silent = true;
+      audioRef.current?.pause();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      setSpeaking(false);
+      if (opts.onEnd) timerRef.current = window.setTimeout(() => { if (tokenRef.current === token) opts.onEnd!(); }, readingMs(queue.join(" ")));
+    };
+    if (!supported || !enabledRef.current) { silently(); return; }
+    setSpeaking(true);
+    if (appVoiceRef.current) {
+      void (async () => {
+        for (const line of queue) {
+          const url = await voiceClip(speakable(line));
+          if (tokenRef.current !== token || silent) return;
+          if (!url) { silently(); return; }
+          const audio = new Audio(url);
+          audioRef.current = audio;
+          try {
+            await new Promise<void>((resolve, reject) => {
+              audio.onended = () => resolve();
+              audio.onerror = () => reject(new Error("audio"));
+              audio.play().catch(reject);
+            });
+          } catch (e) {
+            if (tokenRef.current !== token) return;
+            if (e instanceof DOMException && e.name === "NotAllowedError") setBlocked(true);
+            silently();
+            return;
+          }
+          if (tokenRef.current !== token) return;
+        }
+        setBlocked(false);
+        setSpeaking(false);
+        opts.onEnd?.();
+      })();
+      return;
+    }
+    queue.forEach((line, i) => {
+      const u = new SpeechSynthesisUtterance(speakable(line));
+      if (voiceRef.current) u.voice = voiceRef.current;
+      u.lang = voiceRef.current?.lang ?? "en-IN";
+      u.rate = 0.95;
+      u.onerror = (e) => {
+        if (tokenRef.current !== token) return;
+        if (e.error === "not-allowed") setBlocked(true);
+        if (e.error !== "interrupted" && e.error !== "canceled") silently();
+      };
+      if (i === queue.length - 1) u.onend = () => {
+        if (tokenRef.current !== token || silent) return;
+        setBlocked(false);
+        setSpeaking(false);
+        opts.onEnd?.();
+      };
+      window.speechSynthesis.speak(u);
+    });
+  }, [supported]);
+
+  /** From a tap: speak the current line again now that the browser allows it. */
+  const unblock = useCallback(() => {
+    setBlocked(false);
+    const { lines, opts } = lastRef.current;
+    if (lines.length) say(lines, opts);
+  }, [say]);
+
+  const toggle = useCallback(() => {
+    setEnabled((on) => {
+      const next = !on;
+      try { localStorage.setItem(VOICE_KEY, next ? "on" : "off"); } catch { /* per-device preference only */ }
+      return next;
+    });
+  }, []);
+  // Switching the voice off mid-line finishes that line as text, so a guide
+  // that moves on by itself doesn't stall; switching it on speaks the line.
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) { firstRun.current = false; return; }
+    const { lines, opts } = lastRef.current;
+    if (lines.length) say(lines, opts);
+  }, [enabled, say]);
+
+  return { supported, enabled, toggle, say, stop, caption, speaking, blocked, unblock };
+}

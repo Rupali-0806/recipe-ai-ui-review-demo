@@ -1,0 +1,300 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Junior look (grades 5–6): design tokens and the shared component classes.
+
+   Every colour is an R G B triplet so Tailwind's k-* colours keep alpha
+   support (bg-k-primary/20). Light mode is a bright daytime sky over warm
+   sand; dark mode is a deep-blue night with stars. Brand violet stays the
+   anchor in both, so Rio and the logo read the same everywhere.
+
+   The middle and senior looks (theme/middle.css, theme/senior.css) re-point these same tokens.
+
+   Contrast: ink on surface is ≥ 12:1 in both modes; soft ink ≥ 5:1; every
+   coloured button carries white or deep ink text at ≥ 4.5:1.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Light tokens apply to every student look (the look switcher uses them in both);
+   the rest of this sheet only styles the junior look. */
+:root[data-ui], .k-scope {
+  --k-bg-top: var(--page);
+  --k-bg-mid: var(--page);
+  --k-bg-bottom: var(--page);
+  --k-surface: 255 255 255;
+  --k-surface-2: 244 245 255;
+  --k-surface-3: 233 235 255;
+  --k-border: 222 225 247;
+  --k-ink: 29 27 76;
+  --k-ink-soft: 85 84 135;
+  --k-ink-faint: 106 106 148;
+
+  --k-primary: var(--brand);
+  --k-on-primary: var(--brand-on);
+  --k-primary-ink: var(--brand-ink);
+  --k-primary-lip: var(--brand-lip);
+  --k-primary-soft: var(--brand-soft);
+  --k-sun: 255 200 61;
+  --k-sun-lip: 224 158 0;
+  --k-sun-soft: 255 245 214;
+  --k-sun-ink: 122 78 0;
+  --k-mint: 34 190 132;
+  --k-mint-lip: 18 150 101;
+  --k-mint-soft: 220 249 235;
+  --k-mint-ink: 10 110 72;
+  --k-coral: 255 107 107;
+  --k-coral-lip: 222 70 70;
+  --k-coral-soft: 255 230 230;
+  --k-coral-ink: 168 36 36;
+  --k-sky: 48 158 250;
+  --k-sky-lip: 22 120 214;
+  --k-sky-soft: 223 240 255;
+  --k-sky-ink: 12 94 178;
+  --k-teal: 20 184 166;
+  --k-teal-lip: 13 140 126;
+  --k-teal-soft: 214 247 242;
+
+  --k-shadow: 46 40 130;
+  --k-card-shadow: 0 2px 0 rgb(var(--k-border)), 0 18px 40px -24px rgb(var(--k-shadow) / 0.35);
+  --k-pop-shadow: 0 30px 60px -30px rgb(var(--k-shadow) / 0.5);
+  --k-glass: rgb(255 255 255 / 0.72);
+  --k-glass-border: rgb(255 255 255 / 0.9);
+  /* The lesson board stays a bright "whiteboard" in both modes so the
+     explanation animations look exactly as they were authored. */
+  --k-board: 255 255 255;
+  /* Multiplier for the chunky "toy lip" shadows (0 Npx 0 …). The middle and senior looks set it to 0. */
+  --k-lip: 1;
+}
+
+/* ── The junior look itself (grades 5–6): bright and clean ───────────────────
+   White surfaces on a soft lilac-white page, a few friendly colours used with
+   purpose, chunky rounded shapes and one soft shadow — no glass, no blobs. */
+:root[data-ui="junior"] {
+  --k-bg-top: var(--page);
+  --k-bg-mid: var(--page);
+  --k-bg-bottom: var(--page);
+  --k-surface: 255 255 255;
+  --k-surface-2: 244 242 251;
+  --k-surface-3: 233 230 246;
+  --k-border: 233 230 244;
+  --k-ink: 27 25 72;
+  --k-ink-soft: 88 86 128;
+  --k-ink-faint: 106 104 144;
+  --k-primary-lip: var(--brand-lip);
+  --k-shadow: 27 25 72;
+  --k-card-shadow: 0 1px 2px rgb(27 25 72 / 0.04), 0 10px 28px -18px rgb(27 25 72 / 0.22);
+  --k-pop-shadow: 0 2px 6px rgb(27 25 72 / 0.06), 0 28px 56px -24px rgb(27 25 72 / 0.32);
+  --k-glass: rgb(255 255 255 / 0.96);
+  --k-glass-border: rgb(233 230 244);
+}
+
+:root[data-ui="junior"][data-theme="dark"], .k-scope.k-scope-dark {
+  --k-bg-top: 15 16 40;
+  --k-bg-mid: 15 16 40;
+  --k-bg-bottom: 15 16 40;
+  --k-surface: 27 29 64;
+  --k-surface-2: 35 37 78;
+  --k-surface-3: 47 49 98;
+  --k-border: 44 46 92;
+  --k-ink: 246 245 255;
+  --k-ink-soft: 190 188 236;
+  --k-ink-faint: 160 160 210;
+
+  --k-primary: var(--brand-d);
+  --k-on-primary: var(--brand-d-on);
+  --k-primary-ink: var(--brand-d-ink);
+  --k-primary-lip: var(--brand-d-lip);
+  --k-primary-soft: var(--brand-d-soft);
+  --k-sun-soft: 74 60 34;
+  --k-sun-ink: 255 214 110;
+  --k-mint-soft: 22 74 62;
+  --k-mint-ink: 110 236 186;
+  --k-coral-soft: 92 38 58;
+  --k-coral-ink: 255 160 160;
+  --k-sky-soft: 26 58 108;
+  --k-sky-ink: 150 206 255;
+  --k-teal-soft: 18 72 76;
+
+  --k-shadow: 0 0 10;
+  --k-card-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 16px 36px -22px rgb(0 0 0 / 0.8);
+  --k-pop-shadow: 0 30px 60px -28px rgb(0 0 0 / 0.85);
+  --k-glass: rgb(27 29 64 / 0.96);
+  --k-glass-border: rgb(44 46 92);
+}
+
+:root[data-ui="junior"] body {
+  font-family: "Lexend", "Atkinson Hyperlegible", system-ui, sans-serif;
+  background: rgb(var(--k-bg-mid));
+  color: rgb(var(--k-ink));
+}
+:root[data-ui] ::selection { background: rgb(var(--k-primary) / 0.25); }
+:root[data-ui] :focus-visible { outline: 3px solid rgb(var(--k-primary)); outline-offset: 2px; }
+
+/* ── Chunky button: a coloured face sitting on a darker "lip" that squashes
+      when pressed, like a real toy button. ───────────────────────────────── */
+.k-btn {
+  --face: var(--k-primary); --lip: var(--k-primary-lip); --txt: var(--k-on-primary);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  font-family: "Lexend", system-ui, sans-serif; font-weight: 600; letter-spacing: 0.01em;
+  color: rgb(var(--txt)); background: rgb(var(--face));
+  border-radius: 18px; padding: 0.7rem 1.25rem; min-height: 48px;
+  box-shadow: 0 5px 0 rgb(var(--lip)), 0 12px 22px -12px rgb(var(--lip) / 0.9);
+  transform: translateY(0); transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+  -webkit-tap-highlight-color: transparent; user-select: none; white-space: nowrap;
+}
+.k-btn:hover { filter: brightness(1.06) saturate(1.05); }
+.k-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgb(var(--lip)), 0 4px 10px -6px rgb(var(--lip) / 0.8); }
+.k-btn:disabled { filter: grayscale(0.6) opacity(0.55); pointer-events: none; }
+.k-btn-sm { padding: 0.45rem 0.9rem; min-height: 38px; border-radius: 14px; font-size: 0.9rem; box-shadow: 0 4px 0 rgb(var(--lip)); }
+.k-btn-sm:active { transform: translateY(3px); box-shadow: 0 1px 0 rgb(var(--lip)); }
+.k-btn-lg { padding: 0.95rem 1.75rem; min-height: 58px; border-radius: 22px; font-size: 1.15rem; }
+.k-btn-sun { --face: var(--k-sun); --lip: var(--k-sun-lip); --txt: 74 46 0; }
+.k-btn-mint { --face: var(--k-mint); --lip: var(--k-mint-lip); --txt: 255 255 255; }
+.k-btn-coral { --face: var(--k-coral); --lip: var(--k-coral-lip); --txt: 255 255 255; }
+.k-btn-sky { --face: var(--k-sky); --lip: var(--k-sky-lip); --txt: 255 255 255; }
+.k-btn-teal { --face: var(--k-teal); --lip: var(--k-teal-lip); --txt: 255 255 255; }
+.k-btn-ghost { --face: var(--k-surface); --lip: var(--k-border); --txt: var(--k-ink); }
+:root[data-theme="dark"] .k-btn-ghost { --lip: 18 19 56; }
+
+/* Round icon button (back, theme toggle, carousel arrows). */
+.k-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 9999px;
+  background: rgb(var(--k-surface)); color: rgb(var(--k-ink));
+  box-shadow: 0 4px 0 rgb(var(--k-border)), 0 10px 20px -12px rgb(var(--k-shadow) / 0.5);
+  transition: transform 0.12s ease, box-shadow 0.12s ease; -webkit-tap-highlight-color: transparent;
+}
+:root[data-theme="dark"] .k-icon-btn { box-shadow: 0 4px 0 rgb(12 13 40), 0 10px 20px -12px rgb(0 0 0 / 0.8); }
+.k-icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgb(var(--k-border)); }
+.k-icon-btn:disabled { opacity: 0; pointer-events: none; }
+
+.k-card { background: rgb(var(--k-surface)); border: 2px solid rgb(var(--k-border)); border-radius: 28px; box-shadow: var(--k-card-shadow); }
+.k-glass { background: var(--k-glass); border: 1.5px solid var(--k-glass-border); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
+.k-display { font-family: "Lexend", system-ui, sans-serif; letter-spacing: -0.005em; }
+
+/* Lesson tile: lifts on hover, presses on tap. */
+.k-tile { transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.18s ease; }
+.k-tile:hover { transform: translateY(-4px) rotate(-0.4deg); box-shadow: 0 2px 0 rgb(var(--k-border)), 0 26px 40px -22px rgb(var(--k-shadow) / 0.5); }
+.k-tile:active { transform: translateY(1px) scale(0.98); }
+.k-tile:hover .k-tile-art { transform: translateY(-4px) scale(1.08) rotate(-4deg); }
+.k-tile-art { transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+/* ── Small motions: twinkling stars (day/night switch) and a gentle bob. ── */
+.k-star { animation: k-twinkle 3.2s ease-in-out infinite; }
+@keyframes k-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
+.k-bob { animation: k-bob 5s ease-in-out infinite; }
+@keyframes k-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-star, .k-bob { animation: none !important; }
+  .k-tile:hover, .k-tile:hover .k-tile-art { transform: none; }
+}
+
+/* Thin, friendly scrollbars on the student side. */
+:root[data-ui] * { scrollbar-width: thin; scrollbar-color: rgb(var(--k-primary) / 0.35) transparent; }
+
+
+/* ── Shared pieces restyled for the junior look ─────────────────────────── */
+:root[data-ui] .rai-loader-label { color: rgb(var(--k-ink-soft)) !important; font-family: "Lexend", system-ui, sans-serif; font-size: 1rem; }
+/* "Ask Rio": a chunky violet button floating over every lesson. */
+:root[data-ui] .ask-rio-fab {
+  background: rgb(var(--k-primary)) !important; border: 0 !important; border-radius: 22px !important; padding: 6px 18px 6px 6px !important;
+  box-shadow: 0 5px 0 rgb(var(--k-primary-lip)), 0 18px 30px -16px rgb(var(--k-primary-lip)) !important;
+}
+:root[data-ui] .ask-rio-fab:active { transform: translateY(3px); box-shadow: 0 2px 0 rgb(var(--k-primary-lip)) !important; }
+:root[data-ui] .ask-rio-q { color: rgb(255 255 255 / 0.8) !important; }
+:root[data-ui] .ask-rio-name { color: #fff !important; font-family: "Lexend", system-ui, sans-serif; font-weight: 600 !important; font-size: 1rem !important; }
+
+/* ── Teaching pages at night (MathLab, module guide) ─────────────────────
+   Their panels hold the worked explanations, so at night they become solid
+   bright "paper" (like the lesson whiteboard) instead of grey glass, and the
+   explanations keep the exact colours they were written in. Text that sits
+   straight on the night sky (outside a panel) turns light. */
+:root[data-ui][data-theme="dark"] .k-paper [style*="background: rgba(255, 255, 255"] {
+  background: #ffffff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+:root[data-ui][data-theme="dark"] .k-paper > header [style*="color: rgb(31, 36, 64)"],
+:root[data-ui][data-theme="dark"] .k-paper > header h1,
+:root[data-ui][data-theme="dark"] .k-paper > p { color: rgb(var(--k-ink)) !important; }
+:root[data-ui][data-theme="dark"] .k-paper > header [style*="color: rgba(31, 36, 64"] { color: rgb(var(--k-ink-soft)) !important; }
+
+/* Karaoke subtitle in the junior narration bar follows the theme's ink. */
+:root[data-ui] .k-karaoke { color: rgb(var(--k-ink) / 0.32) !important; }
+:root[data-ui] .k-karaoke[data-lit] { color: rgb(var(--k-ink)) !important; }
+.k-colon { animation: k-colon 1s steps(1) infinite; }
+@keyframes k-colon { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .k-colon { animation: none; } }
+
+/* ── Cursor: a minimal rounded arrow — deep ink with a white edge so it reads on
+   any background — that turns Rio violet over anything you can click. Text
+   fields keep the text cursor. (Same rules in public/tools/canvas/junior-skin.css.) */
+:root[data-ui="junior"], :root[data-ui="junior"] body, .k-scope { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4.5%202.8v15.9c0%20.5.6.8%201%20.4l3.6-3.4%202.6%205.8c.2.4.6.5%201%20.4l1.9-.9c.4-.2.5-.6.4-1l-2.6-5.7%204.9-.3c.5%200%20.8-.6.4-1L5.5%202.4c-.4-.3-1-.1-1%20.4z%22%20fill%3D%22%231d1b4c%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") 5 3, auto; }
+:root[data-ui="junior"] :is(a, button, [role=button], [role=tab], [role=switch], [role=radio], [role=menuitem], [role=checkbox], label, select, summary, input[type=checkbox], input[type=radio], .cursor-pointer), .k-scope :is(a, button, [role=button], [role=tab], [role=switch], [role=radio], [role=menuitem], [role=checkbox], label, select, summary, input[type=checkbox], input[type=radio], .cursor-pointer) { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4.5%202.8v15.9c0%20.5.6.8%201%20.4l3.6-3.4%202.6%205.8c.2.4.6.5%201%20.4l1.9-.9c.4-.2.5-.6.4-1l-2.6-5.7%204.9-.3c.5%200%20.8-.6.4-1L5.5%202.4c-.4-.3-1-.1-1%20.4z%22%20fill%3D%22%236c5cf5%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") 5 3, pointer; }
+:root[data-ui="junior"] :is(:disabled, [aria-disabled=true]), .k-scope :is(:disabled, [aria-disabled=true]) { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4.5%202.8v15.9c0%20.5.6.8%201%20.4l3.6-3.4%202.6%205.8c.2.4.6.5%201%20.4l1.9-.9c.4-.2.5-.6.4-1l-2.6-5.7%204.9-.3c.5%200%20.8-.6.4-1L5.5%202.4c-.4-.3-1-.1-1%20.4z%22%20fill%3D%22%231d1b4c%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") 5 3, not-allowed; }
+:root[data-ui="junior"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable=true]),
+.k-scope :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable=true]) { cursor: text; }
+
+/* Lexend is generous in width; headings and buttons sit a touch tighter. */
+.font-kid, .k-btn, .k-display { letter-spacing: -0.012em; }
+
+/* ── Colour wash: big soft blobs drifting very slowly ───────────────────── */
+.k-blob { filter: blur(70px); will-change: transform; }
+.k-blob-a { animation: k-blob-a 38s ease-in-out infinite; }
+.k-blob-b { animation: k-blob-b 44s ease-in-out infinite; }
+.k-blob-c { animation: k-blob-c 50s ease-in-out infinite; }
+.k-blob-d { animation: k-blob-d 41s ease-in-out infinite; }
+@keyframes k-blob-a { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(8vmax, 6vmax) scale(1.08); } }
+@keyframes k-blob-b { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-7vmax, 8vmax) scale(0.94); } }
+@keyframes k-blob-c { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(9vmax, -6vmax) scale(1.06); } }
+@keyframes k-blob-d { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-6vmax, -7vmax) scale(1.05); } }
+.k-fade-in { animation: k-fade-in 1.2s ease both; }
+@keyframes k-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .k-blob { animation: none !important; } }
+
+/* Junior text fields show focus on their rounded container (border + glow), so the
+   browser's own rectangle inside them is turned off. */
+:root[data-ui] :is(input, textarea):focus-visible, .k-scope :is(input, textarea):focus-visible { outline: none; }
+
+/* Lesson and experiment cards (every look): the footer is a size container, so the
+   "Start / Resume / Replay" word beside the play button appears only when the card
+   itself is wide enough — however many cards share a row. */
+.k-card-foot { container-type: inline-size; }
+.k-card-verb { display: none; }
+@container (min-width: 232px) { .k-card-verb { display: inline; } }
+.k-card-lab { display: none; }
+@container (min-width: 250px) { .k-card-lab { display: inline; } }
+/* In the narrowest cards (two to a row on a phone) the MathLab button steps aside;
+   MathLab is still one tap away inside the lesson. */
+.k-card-extra { display: inline-flex; }
+@container (max-width: 150px) { .k-card-extra { display: none; } }
+/* The status pill: its full label by default, a one-word label in a narrow card,
+   and no dot in the narrowest (two cards to a row on a small phone). */
+.k-pill-short { display: none; }
+@container (max-width: 190px) { .k-pill-short { display: inline; } .k-pill-long { display: none; } }
+@container (max-width: 125px) { .k-pill-dot { display: none; } }
+
+/* Sideways-scrolling rows (course tabs, "pick up where you left off") hide their scrollbar. */
+.k-noscroll { scrollbar-width: none !important; }
+.k-noscroll::-webkit-scrollbar { display: none; }
+
+/* ── Junior surfaces: one soft shadow, a hairline border, chunky corners ──── */
+:root[data-ui="junior"] .k-card { border-width: 1.5px; border-radius: 24px; }
+:root[data-ui="junior"] .k-glass { backdrop-filter: none; -webkit-backdrop-filter: none; border-width: 1.5px; }
+:root[data-ui="junior"] .k-icon-btn { box-shadow: inset 0 0 0 1.5px rgb(var(--k-border)), 0 1px 2px rgb(var(--k-shadow) / 0.06); }
+:root[data-ui="junior"] .k-icon-btn:hover { background: rgb(var(--k-surface-2)); }
+:root[data-ui="junior"] .k-icon-btn:active { transform: scale(0.95); box-shadow: inset 0 0 0 1.5px rgb(var(--k-border)); }
+:root[data-ui="junior"] .k-tile:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgb(var(--k-shadow) / 0.05), 0 18px 32px -18px rgb(var(--k-shadow) / 0.35); }
+:root[data-ui="junior"] .k-btn-ghost { box-shadow: inset 0 0 0 1.5px rgb(var(--k-border)), 0 4px 0 rgb(var(--k-border)); }
+:root[data-ui="junior"] .k-btn-ghost:active { box-shadow: inset 0 0 0 1.5px rgb(var(--k-border)), 0 1px 0 rgb(var(--k-border)); }
+/* The old page-header blobs give way to the clean header (see .k-hero). */
+:root[data-ui="junior"] .k-hero > span[aria-hidden="true"].rounded-full { display: none; }
+:root[data-ui="junior"] .k-hero { background: linear-gradient(120deg, rgb(var(--s-glow, var(--k-primary)) / 0.12), rgb(var(--k-surface)) 60%); }
+
+/* The learning path's "you are here" pulse. */
+.kp-pulse { animation: kp-pulse 2.2s ease-out infinite; }
+@keyframes kp-pulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kp-pulse { animation: none; opacity: 0; } }
+
+/* MathLab (junior): on phones the chip tray sticks just above the bottom problem bar. */
+:root[data-ui="junior"] .ml-sticky-tray { bottom: 84px; }
+
+/* Progress and Badges (junior): lighter labels, to match the clean home. */
+:root[data-ui="junior"] .k-paper .font-extrabold { font-weight: 600; }
+:root[data-ui="junior"] .k-paper .k-tile:hover { transform: translateY(-2px); }

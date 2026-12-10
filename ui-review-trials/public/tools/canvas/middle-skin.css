@@ -1,0 +1,113 @@
+/* Middle look for the lesson canvas (grades 7–8): bold and graphic.
+ *
+ * Loaded after junior-skin.css by the host page (src/ui/junior/frameSkin.ts), which sets
+ * html[data-skin=junior][data-look=middle] on this document. The junior skin supplies the
+ * structure (full-screen card, night rules that keep the board a bright whiteboard); this
+ * sheet only changes the feel: Plus Jakarta Sans, the middle violet, ink outlines with a
+ * hard offset shadow, and flat buttons that press into their shadow. The board and
+ * everything drawn on it keep their authored look, so every explanation and animation
+ * plays exactly as written.
+ */
+html[data-look=middle] {
+  --kj-ink: #181426;
+  --kj-soft: #524c66;
+  --kj-primary: rgb(var(--brand));
+  --kj-primary-lip: rgb(var(--brand-lip));
+  --kj-primary-soft: rgb(var(--brand-soft));
+  --kj-surface: #ffffff;
+  --kj-line: #181426;
+  --kj-chip: #f7f2e8;
+  --kj-shadow: 6px 6px 0 #181426;
+  --kj-hard: #181426;
+  --kj-lime: #c8f246;
+  --grad: linear-gradient(135deg, #6a4cff 0%, #6a4cff 100%);
+  --lc-violet: rgb(var(--brand-ink));
+  --lc-chip: #ece7ff;
+  --blue: rgb(var(--brand));
+  --blue-d: rgb(var(--brand-ink));
+}
+html[data-look=middle][data-theme=dark] {
+  --kj-ink: #f8f5ff;
+  --kj-soft: #c8c1e2;
+  --kj-primary: rgb(var(--brand-d));
+  --kj-primary-lip: rgb(var(--brand-d-lip));
+  --kj-primary-soft: rgb(var(--brand-d-soft));
+  --kj-surface: #2c2640;
+  --kj-line: #08060e;
+  --kj-chip: #362f4e;
+  --kj-shadow: 6px 6px 0 #08060e;
+  --kj-hard: #08060e;
+  --lc-violet: rgb(var(--brand-d-ink));
+  --lc-chip: rgba(140, 116, 255, 0.18);
+}
+
+/* Plus Jakarta Sans for the chrome (the board keeps its own fonts). */
+html[data-look=middle] :is(.scene-title, .cover h1, .paused > span, .menu-heading strong, .caption, .scene-kicker, .live-label, .cover p, .chapter-item, .start-btn, .check-btn, .steps li span, .steps p) {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important; letter-spacing: -0.01em !important;
+}
+html[data-look=middle] :is(.scene-title, .cover h1) { font-weight: 800 !important; letter-spacing: -0.03em !important; }
+html[data-look=middle] .scene-kicker { font-weight: 800; letter-spacing: 0.1em; border: 2px solid var(--kj-line); background: var(--kj-lime); color: #181426; border-radius: 8px; }
+html[data-look=middle] .live-label { border: 2px solid var(--kj-line); font-weight: 800; border-radius: 9px; }
+html[data-look=middle] .player:has(.stage[data-phase=input]) .live-label { border-color: var(--kj-line); box-shadow: 2px 2px 0 var(--kj-hard); }
+
+/* The card and the board: ink outlines, hard shadows. */
+html[data-look=middle] .player,
+html[data-look=middle] body.embed .player { border: 2.5px solid var(--kj-line); border-radius: 22px; box-shadow: var(--kj-shadow); }
+html[data-look=middle] .math,
+html[data-look=middle] .lc-board { border-radius: 16px; border: 2px solid #181426; }
+html[data-look=middle][data-theme=dark] .math:not(.lc-free),
+html[data-look=middle][data-theme=dark] .lc-board { background: #ffffff; border-color: #08060e; box-shadow: 5px 5px 0 #08060e; }
+html[data-look=middle] .input-tray,
+html[data-look=middle] .lc-panel { border-radius: 16px; border: 2px solid #181426; box-shadow: 4px 4px 0 #181426; }
+html[data-look=middle] .chapter-menu { border-radius: 16px; border: 2.5px solid var(--kj-line); box-shadow: 6px 6px 0 var(--kj-hard); }
+
+/* Narration bar */
+html[data-look=middle] .caption { border: 2px solid var(--kj-line); border-radius: 14px; font-weight: 600; box-shadow: 3px 3px 0 var(--kj-hard); }
+html[data-look=middle] .caption::before { box-shadow: 0 0 0 2px var(--kj-line); }
+
+/* Flat buttons that press flat into their shadow */
+html[data-look=middle] .start-btn { border: 2.5px solid #181426; border-radius: 14px; font-weight: 800; box-shadow: 4px 4px 0 #181426; transition: transform 0.1s ease, box-shadow 0.1s ease; }
+html[data-look=middle] .start-btn:hover { filter: none; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #181426; }
+html[data-look=middle] .start-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #181426; }
+html[data-look=middle] .check-btn { border: 2px solid #181426; border-radius: 12px; font-weight: 800; box-shadow: 3px 3px 0 #181426; }
+html[data-look=middle] .check-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+html[data-look=middle] .answer-btn { border: 2px solid #181426; border-radius: 12px; box-shadow: 3px 3px 0 #181426; transition: transform 0.1s ease, box-shadow 0.1s ease; }
+html[data-look=middle] .answer-btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+
+/* CT lesson step strip */
+html[data-look=middle] .steps li span { border-radius: 9px; font-weight: 800; }
+html[data-look=middle] .steps li.cur span { border: 2px solid var(--kj-line); box-shadow: 2px 2px 0 var(--kj-hard); }
+html[data-look=middle] .steps p { font-weight: 600; }
+
+/* System cursor in the middle look. */
+html[data-look=middle], html[data-look=middle] body { cursor: auto; }
+html[data-look=middle] :is(a, button, [role=button], [role=tab], [role=switch], [role=radio], [role=menuitem], [role=checkbox], label, select, summary, input[type=checkbox], input[type=radio], .cursor-pointer) { cursor: pointer; }
+
+/* Night: deep ink-violet paper. */
+html[data-look=middle][data-theme=dark] .paused,
+html[data-look=middle][data-theme=dark] body.embed .paused { background: rgba(30, 26, 44, 0.86); }
+html[data-look=middle][data-theme=dark] .chapter-menu { background: #2c2640; }
+html[data-look=middle][data-theme=dark] .chapter-item.active { background: var(--kj-primary-soft); }
+
+/* The lesson cover: a flat violet block on graph paper, like the middle home hero, in both
+   modes — white headline, a lime eyebrow sticker and a lime start button. */
+html[data-look=middle] .cover,
+html[data-look=middle] body.embed .cover {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.1) 1.5px, transparent 1.5px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1.5px, transparent 1.5px) 0 0 / 28px 28px,
+    #6a4cff !important;
+}
+html[data-look=middle] .cover h1 { color: #ffffff !important; }
+html[data-look=middle] .cover p { color: rgba(255, 255, 255, 0.9) !important; }
+html[data-look=middle] .cover .eyebrow { background: #c8f246 !important; color: #181426 !important; border: 2px solid #181426; border-radius: 9px !important; box-shadow: 2px 2px 0 #181426;
+  font-weight: 800 !important; letter-spacing: 0.12em !important; }
+html[data-look=middle] .cover .start-btn { background: #c8f246 !important; color: #181426 !important; }
+html[data-look=middle] .cover .plain { color: rgba(255, 255, 255, 0.9) !important; }
+html[data-look=middle] .cover .plain:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12) !important; color: #fff !important; }
+html[data-look=middle] .cover .refresher summary { color: #c8f246 !important; }
+html[data-look=middle] .cover .refresher[open] dl { background: #ffffff !important; border: 2px solid #181426 !important; color: #524c66 !important; box-shadow: 3px 3px 0 #181426; }
+html[data-look=middle] .cover .refresher dt { color: #181426 !important; }
+
+/* Mustard primary: the main buttons carry dark text (white on mustard is hard to read). */
+html[data-skin] .start-btn, html[data-skin] .start-btn:hover { color: rgb(var(--brand-on)); }

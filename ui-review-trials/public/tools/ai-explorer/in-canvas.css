@@ -1,0 +1,166 @@
+/* AI Explorer on the shared lesson canvas (../canvas/canvas.css), loaded only when embedded.
+   The canvas gives the heading, narration bar and dock; here the experiment fills the
+   stage: the scene or graph is the board, and its data table and controls sit beside it
+   (below it on narrow screens) as the panel for the student's turn. The experiment's own
+   header, title row and hint bubble give way to the canvas's. */
+
+body.lc-explorer .ae-app { min-height: 0; height: 100%; padding: 0; background: none; font-size: 17px; }
+body.lc-explorer .ae-top,
+body.lc-explorer .ae-work-head,
+body.lc-explorer .ae-pip,
+body.lc-explorer .ae-walk-bubble { display: none; }
+
+/* The stage hands its whole middle to the experiment */
+body.lc-explorer .stage .aux, body.lc-explorer .stage .tray-slot { display: none; }
+body.lc-explorer.in-player .math.lc-free { display: block; overflow: hidden; padding: 2px 0 0; }
+body.lc-explorer .math.lc-free > .ae-app { position: static; }
+
+/* Workspace: board on the left, the student's panel on the right */
+body.lc-explorer .ae-workspace {
+  height: 100%; min-height: 0; margin: 0; padding: 0; max-width: none;
+  background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 300px); grid-template-rows: minmax(0, 1fr) auto; gap: 12px;
+}
+body.lc-explorer .ae-surface-row { display: contents; }
+
+/* The board: the scene or the graph */
+body.lc-explorer .ae-surface,
+body.lc-explorer .ae-surface-row:has(.ae-side-panel) .ae-surface {
+  grid-column: 1; grid-row: 1 / 3; height: auto; min-height: 0; margin: 0;
+  border-radius: 22px; border: 1px solid var(--lc-line); box-shadow: var(--lc-shadow);
+}
+body.lc-explorer .ae-surface:has(> .ae-graph) { background: var(--lc-board); }
+
+/* Beside it: the data table, and the controls for this step */
+body.lc-explorer .ae-data-panel,
+body.lc-explorer .ae-side-panel { grid-column: 2; grid-row: 1; width: auto; margin: 0; min-height: 0; }
+body.lc-explorer .ae-data-panel {
+  background: rgba(255, 255, 255, 0.92); border: 1px solid var(--lc-line); border-radius: 20px;
+  box-shadow: 0 10px 24px -22px rgba(40, 34, 110, 0.55); padding: 12px 12px 8px;
+}
+body.lc-explorer .ae-side-panel { grid-row: 1 / 3; overflow: auto; }
+body.lc-explorer .ae-workspace > .ae-tools,
+body.lc-explorer .ae-side-panel {
+  position: relative; padding: 30px 14px 14px; border-radius: 22px;
+  background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(125, 111, 234, 0.28);
+  box-shadow: 0 1px 0 #fff inset, 0 22px 44px -30px rgba(76, 64, 190, 0.6);
+}
+body.lc-explorer .ae-workspace > .ae-tools::before,
+body.lc-explorer .ae-side-panel::before {
+  content: 'Your turn'; position: absolute; top: 11px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font: 800 14px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--lc-violet);
+}
+body.lc-explorer .ae-workspace > .ae-tools { grid-column: 2; grid-row: 2; margin: 0; min-height: 0; border-top: 1px solid rgba(125, 111, 234, 0.28); flex-direction: column; align-items: stretch; gap: 10px; }
+body.lc-explorer .ae-side-panel .ae-tools { border-top-color: var(--lc-line); }
+/* Fitting: the shapes side by side and the tools two to a row, so the panel rarely needs to scroll */
+body.lc-explorer .ae-side-panel .ae-shape-palette { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+body.lc-explorer .ae-side-panel .ae-shape-palette .ae-shape-btn { flex: 1 1 0; min-width: 64px; }
+body.lc-explorer .ae-side-panel .ae-tools { flex-direction: row; flex-wrap: wrap; }
+body.lc-explorer .ae-side-panel .ae-tools button { flex: 1 1 calc(50% - 6px); width: auto; }
+body.lc-explorer .ae-side-panel .ae-tools button.ae-primary, body.lc-explorer .ae-side-panel .ae-tools .ae-result { flex-basis: 100%; }
+
+/* Controls stacked to fit the panel */
+body.lc-explorer .ae-workspace > .ae-tools label,
+body.lc-explorer .ae-scene-tools label { display: grid; grid-template-columns: 76px minmax(0, 1fr) 46px; gap: 10px; align-items: center; width: 100%; font-size: 17px; }
+body.lc-explorer .ae-tools input[type=range] { width: 100%; }
+body.lc-explorer .ae-tools input[type=number] { width: 100%; }
+body.lc-explorer .ae-workspace > .ae-tools button { width: 100%; justify-content: center; }
+body.lc-explorer .ae-trial-count, body.lc-explorer .ae-workspace > .ae-tools > span { text-align: center; }
+body.lc-explorer .ae-new-value { text-align: center; }
+
+/* The finish: across the whole stage */
+body.lc-explorer .ae-complete { grid-column: 1 / -1; grid-row: 1 / 3; min-height: 0; height: 100%; background: var(--lc-board); border: 1px solid var(--lc-line); border-radius: 22px; box-shadow: var(--lc-shadow); padding: 20px; }
+
+/* Paused: everything in the experiment stands still */
+.ae-app.ae-held *, .ae-app.ae-held *::before, .ae-app.ae-held *::after { animation-play-state: paused !important; }
+.ae-app.ae-held .ae-workspace { pointer-events: none; }
+
+/* Rio's pointing pulse reads as the canvas's violet */
+body.lc-explorer .ae-guide-lock .ae-workspace > .ae-tools { opacity: 0.6; }
+
+/* Narrow screens: one column, the board first */
+@media (max-width: 899px) {
+  body.lc-explorer.in-player .math.lc-free { overflow-y: auto; }
+  /* The board gives way first, so the student's panel stays on screen; only a very short screen scrolls */
+  body.lc-explorer .ae-workspace { display: flex; flex-direction: column; height: 100%; gap: 10px; }
+  body.lc-explorer .ae-surface, body.lc-explorer .ae-surface-row:has(.ae-side-panel) .ae-surface { flex: 1 1 auto; height: auto; min-height: 190px; }
+  body.lc-explorer .ae-data-panel, body.lc-explorer .ae-side-panel, body.lc-explorer .ae-workspace > .ae-tools { flex: none; }
+  body.lc-explorer .ae-data-panel { max-height: 132px; }
+  body.lc-explorer .ae-workspace > .ae-tools { flex-direction: row; flex-wrap: wrap; justify-content: center; padding-top: 28px; }
+  body.lc-explorer .ae-workspace > .ae-tools label, body.lc-explorer .ae-scene-tools label { width: auto; grid-template-columns: auto 110px auto; }
+  body.lc-explorer .ae-workspace > .ae-tools button { width: auto; }
+  body.lc-explorer .ae-side-panel { overflow: visible; }
+  body.lc-explorer .ae-complete { height: auto; }
+}
+
+/* ── Full screen: the experiment uses the whole window under the page's header ─────────────────────────────────
+   No card around it, no margins: the board and the student's panel go edge to edge. */
+html body.lc-explorer.in-player .app { padding: 0 !important; max-width: none !important; }
+html body.lc-explorer .player { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: rgba(255, 255, 255, 0.55) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body.lc-explorer .under-player { display: none; }
+html body.lc-explorer .player-top { padding: 8px 20px 0; }
+html body.lc-explorer .stage { padding-left: 20px !important; padding-right: 20px !important; }
+
+/* ── Subtitles: their own strip under the board ──────────────────────────────────────────────────────────────
+   The stage keeps a fixed space at the bottom for Rio's words, so the board and panel never cover them and never
+   change size when a line is long, short or missing. Each new line fades up softly (canvas.js adds .pop). */
+html body.lc-explorer .stage { padding-bottom: 84px !important; }
+html body.lc-explorer .stage > .caption {
+  position: absolute !important; left: 50% !important; right: auto !important; bottom: 10px !important; top: auto !important;
+  transform: translateX(-50%) !important; width: min(100% - 40px, 1040px) !important; max-width: none !important;
+  height: 66px !important; min-height: 0 !important; max-height: 66px !important; margin: 0 !important; padding: 0 18px !important;
+  display: flex !important; align-items: center; justify-content: center; overflow: hidden;
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  color: #262b4d !important; font-size: 20px !important; font-weight: 500 !important; line-height: 1.45 !important;
+  text-align: center; text-wrap: balance; text-shadow: none;
+  transition: opacity .3s ease;
+}
+html body.lc-explorer .stage > .caption::before, html body.lc-explorer .stage > .caption::after { display: none !important; }
+html body.lc-explorer .stage > .caption.pop { animation: ae-sub-in .45s cubic-bezier(.22, 1, .36, 1) both !important; }
+@keyframes ae-sub-in { from { opacity: 0; transform: translateX(-50%) translateY(7px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+/* A thin line marks the strip off from the board. */
+html body.lc-explorer .stage::after { content: ''; position: absolute; left: 20px; right: 20px; bottom: 80px; height: 1px; background: rgba(125, 111, 234, 0.14); pointer-events: none; }
+@media (max-width: 820px) {
+  html body.lc-explorer .stage { padding-bottom: 76px !important; }
+  html body.lc-explorer .stage > .caption { font-size: 16px !important; height: 60px !important; max-height: 60px !important; }
+  html body.lc-explorer .stage::after { bottom: 72px; }
+}
+@media (prefers-reduced-motion: reduce) { html body.lc-explorer .stage > .caption.pop { animation: none !important; } }
+
+/* ── Paused: the screen stays in view, with a large pause sign over it ───────────────────────────────────────── */
+html body.lc-explorer .paused { background: rgba(255, 255, 255, 0.12) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; gap: 16px; }
+html body.lc-explorer .paused > span#pausedTitle { position: relative; width: 104px; height: 104px; border-radius: 50%; font-size: 0 !important; color: transparent !important;
+  background: rgba(27, 25, 72, 0.72); box-shadow: 0 18px 40px -16px rgba(27, 25, 72, 0.6); }
+html body.lc-explorer .paused > span#pausedTitle::before, html body.lc-explorer .paused > span#pausedTitle::after {
+  content: ''; position: absolute; top: 30px; width: 13px; height: 44px; border-radius: 4px; background: #fff; }
+html body.lc-explorer .paused > span#pausedTitle::before { left: 35px; }
+html body.lc-explorer .paused > span#pausedTitle::after { right: 35px; }
+html body.lc-explorer .paused .lc-pause-note { background: rgba(255, 255, 255, 0.92); padding: 6px 14px; border-radius: 12px; }
+html body.lc-explorer .paused #resumeBtn { box-shadow: 0 12px 24px -12px rgba(27, 25, 72, 0.5); }
+
+/* ── Refined data: the table and the graph's type, for every experiment ─────────────────────────────────────────── */
+html body.lc-explorer .ae-data-panel h3 { font-family: "Lexend", system-ui, sans-serif; font-size: 16px; font-weight: 700; color: #1f1c4a; margin: 0 2px 10px; }
+html body.lc-explorer .ae-data-panel h3 span { font-size: 13px; font-weight: 600; color: #8a86ad; }
+html body.lc-explorer .ae-table-wrap { border: 1.5px solid #ebe7f7; border-radius: 14px; background: #fff; }
+html body.lc-explorer .ae-data-panel table { font-family: "Lexend", system-ui, sans-serif; font-size: 14.5px; color: #2a2752; font-variant-numeric: tabular-nums; border-collapse: separate; border-spacing: 0; }
+html body.lc-explorer .ae-data-panel th { background: rgb(var(--brand-soft)); color: rgb(var(--brand-ink)); font-size: 13px; font-weight: 700; line-height: 1.25; padding: 8px 8px; border-bottom: 1.5px solid #e4e0f5; vertical-align: bottom; }
+html body.lc-explorer .ae-data-panel td:last-child { white-space: nowrap; }
+html body.lc-explorer .ae-data-panel td { padding: 7px 8px; border-top: 0; border-bottom: 1px solid #f1eef9; }
+html body.lc-explorer .ae-data-panel tbody tr:nth-child(even) td { background: #fbfaff; }
+html body.lc-explorer .ae-data-panel tbody tr:last-child td { border-bottom: 0; }
+html body.lc-explorer .ae-data-panel td:first-child { color: #8a86ad; font-weight: 600; }
+html body.lc-explorer .ae-data-panel tr.ae-row-hi td { background: color-mix(in srgb, rgb(var(--brand)) 28%, white) !important; font-weight: 700; }
+html body.lc-explorer .ae-data-panel tr.ae-new-row td { background: #fff3cc !important; font-weight: 700; border-top: 0; }
+html body.lc-explorer .ae-table-empty { font-size: 14px; color: #8a86ad; margin: 12px; }
+/* Graph type: numbers in tabular figures, axis names stronger. */
+html body.lc-explorer .ae-graph .ae-axis text { font-family: "Lexend", system-ui, sans-serif; font-size: 15px; font-weight: 500; fill: #5f5b85; font-variant-numeric: tabular-nums; }
+html body.lc-explorer .ae-graph .ae-axis > text:nth-last-of-type(-n+2) { font-size: 16px; font-weight: 700; fill: #3d3868; }
+html body.lc-explorer .ae-graph .ae-point circle:not(.tg-unknown) { stroke: #fff; stroke-width: 2.5; }
+html body.lc-explorer .ae-graph .ae-point rect { stroke: #fff; stroke-width: 2; }
+
+/* Mustard primary: main buttons and the "Your turn" accents. */
+html body .ae-app button.ae-primary, html body .ae-app button.ae-primary:hover:not(:disabled) {
+  background: rgb(var(--brand)) !important; color: rgb(var(--brand-on)) !important; box-shadow: 0 4px 0 rgb(var(--brand-lip)), 0 12px 22px -14px rgb(var(--brand-lip)) !important; }
+html body .ae-app button.ae-primary:disabled { background: color-mix(in srgb, rgb(var(--brand)) 25%, white) !important; color: color-mix(in srgb, rgb(var(--brand-ink)) 70%, white) !important; box-shadow: none !important; }
+html body.lc-explorer .ae-workspace > .ae-tools::before, html body.lc-explorer .ae-side-panel::before { color: rgb(var(--brand-ink)); }

@@ -1,0 +1,56 @@
+/* The Keep going panel's layout (pages/student/senior/SeniorKeepGoing — the
+   greeting, the next lesson as a card, the numbers at a glance, My progress and
+   Rio on a holographic base) for the Junior and Middle looks, in their
+   own LIGHT colours. Senior keeps its dark studio panel (senior.css). Here the
+   panel is the look's usual card with a soft tint and a fine grid; the frosted
+   tiles, the white button and the sheen text from the dark panel are re-dressed
+   for a light background. */
+
+:root:is([data-ui="junior"], [data-ui="middle"]) .s-studio {
+  position: relative; isolation: isolate; color: rgb(var(--k-ink));
+  background-color: rgb(var(--k-surface));
+}
+:root:is([data-ui="junior"], [data-ui="middle"]) .s-studio::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background-image: linear-gradient(rgb(var(--k-primary) / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--k-primary) / 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 90% at 70% 20%, #000 15%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 90% at 70% 20%, #000 15%, transparent 75%);
+}
+
+/* Junior: the white card with a soft violet and sky wash. */
+:root[data-ui="junior"] .s-studio {
+  background-image:
+    radial-gradient(60% 90% at 0% 0%, rgb(var(--k-primary) / 0.12), transparent 62%),
+    radial-gradient(50% 80% at 100% 100%, rgb(var(--k-sky) / 0.14), transparent 62%);
+  border: 1.5px solid rgb(var(--k-border));
+  box-shadow: var(--k-card-shadow);
+}
+/* Middle: the bold card — ink outline and hard offset shadow, a light lime wash. */
+:root[data-ui="middle"] .s-studio {
+  background-image: radial-gradient(55% 85% at 100% 100%, rgb(var(--m-lime) / 0.22), transparent 62%);
+  border: 2.5px solid rgb(var(--m-line));
+  box-shadow: 7px 7px 0 rgb(var(--m-shadow));
+}
+
+/* Tiles that were frosted glass on the dark panel: light surface tiles here. */
+:root:is([data-ui="junior"], [data-ui="middle"]) .s-studio .s-glass-dark {
+  background: rgb(var(--k-surface-2) / 0.9); border: 1px solid rgb(var(--k-border));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root[data-ui="middle"] .s-studio .s-glass-dark { border: 2px solid rgb(var(--m-line)); }
+
+/* The name's sheen becomes the look's primary colour (its deep, always-readable shade); done steps read in mint ink. */
+:root:is([data-ui="junior"], [data-ui="middle"]) .s-studio .s-sheen {
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; color: rgb(var(--k-primary-ink));
+}
+:root:is([data-ui="junior"], [data-ui="middle"]) .s-studio .text-\[\#8ff0dc\] { color: rgb(var(--k-mint-ink)); }
+:root:is([data-ui="junior"], [data-ui="middle"]) .s-studio .bg-\[\#8ff0dc\] { background: rgb(var(--k-mint)); }
+
+/* The white button becomes the look's normal primary button. */
+:root:is([data-ui="junior"], [data-ui="middle"]) .s-studio .k-btn-white {
+  --face: var(--k-primary); --lip: var(--k-primary-lip); --txt: var(--k-on-primary);
+}
+
+/* The clickable numbers: a soft tile on hover in the light panels. */
+:root:is([data-ui="junior"], [data-ui="middle"]) .s-studio .s-metric:hover { background: rgb(var(--k-surface-2)); }

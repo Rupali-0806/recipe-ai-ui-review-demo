@@ -1,0 +1,100 @@
+/* Senior look for the lesson canvas (grades 8–10).
+ *
+ * Loaded after junior-skin.css by the host page (src/ui/junior/frameSkin.ts), which sets
+ * html[data-skin=junior][data-look=senior] on this document. The junior skin supplies the
+ * structure (full-screen card, night rules that keep the board a bright whiteboard); this
+ * sheet only changes the feel: Inter, the senior indigo, 1px lines, tighter corners and
+ * soft shadows instead of chunky button lips. The board and everything drawn on it keep
+ * their authored look, so every explanation and animation plays exactly as written.
+ */
+html[data-look=senior] {
+  --kj-ink: #111427;
+  --kj-soft: #525972;
+  --kj-primary: rgb(var(--brand));
+  --kj-primary-lip: rgb(var(--brand-lip));
+  --kj-primary-soft: rgb(var(--brand-soft));
+  --kj-surface: rgba(255, 255, 255, 0.9);
+  --kj-line: #e2e5ee;
+  --kj-chip: #f1f2f8;
+  --kj-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 18px 40px -24px rgba(15, 23, 42, 0.25);
+  --grad: linear-gradient(135deg, #6d66f2 0%, #5850ec 100%);
+  --lc-violet: rgb(var(--brand-ink));
+  --lc-chip: #eeedff;
+  --blue: rgb(var(--brand));
+  --blue-d: rgb(var(--brand-ink));
+}
+html[data-look=senior][data-theme=dark] {
+  --kj-ink: #eceef6;
+  --kj-soft: #a5abc2;
+  --kj-primary: rgb(var(--brand-d));
+  --kj-primary-lip: rgb(var(--brand-d-lip));
+  --kj-primary-soft: rgb(var(--brand-d-soft));
+  --kj-surface: rgba(18, 21, 35, 0.86);
+  --kj-line: #282c42;
+  --kj-chip: rgba(132, 124, 255, 0.14);
+  --kj-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+  --lc-violet: rgb(var(--brand-d-ink));
+  --lc-chip: rgba(132, 124, 255, 0.16);
+}
+
+/* Inter for the chrome (the board keeps its own fonts). */
+html[data-look=senior] :is(.scene-title, .cover h1, .paused > span, .menu-heading strong, .caption, .scene-kicker, .live-label, .cover p, .chapter-item, .start-btn, .check-btn, .steps li span, .steps p) {
+  font-family: "Inter", system-ui, sans-serif !important; letter-spacing: -0.01em !important;
+}
+html[data-look=senior] .scene-title { font-weight: 600 !important; letter-spacing: -0.02em !important; }
+html[data-look=senior] .scene-kicker { font-weight: 600; letter-spacing: 0.08em; }
+html[data-look=senior] .live-label { border-width: 1px; font-weight: 600; }
+
+/* Shapes: 1px lines, tighter corners, no lips. */
+html[data-look=senior] .math,
+html[data-look=senior] .lc-board { border-radius: 16px; border-width: 1px; }
+html[data-look=senior] .input-tray,
+html[data-look=senior] .lc-panel { border-radius: 16px; border-width: 1px; border-color: var(--kj-line); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 16px 36px -24px rgba(15, 23, 42, 0.3); }
+html[data-look=senior] .chapter-menu { border-radius: 14px; border-width: 1px; }
+html[data-look=senior] .start-btn { border-radius: 12px; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 22px -12px rgba(88, 80, 236, 0.8); }
+html[data-look=senior] .start-btn:active { transform: scale(0.985); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+html[data-look=senior] .check-btn { border-radius: 10px; box-shadow: 0 8px 18px -10px rgba(88, 80, 236, 0.8); }
+html[data-look=senior] .check-btn:active { transform: scale(0.985); box-shadow: none; }
+html[data-look=senior] .answer-btn { border-radius: 10px; border-width: 1px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+html[data-look=senior] .answer-btn:active:not(:disabled) { transform: scale(0.985); box-shadow: none; }
+html[data-look=senior] .player:has(.stage[data-phase=input]) .live-label { box-shadow: none; }
+html[data-look=senior] .steps li span { font-weight: 600; }
+html[data-look=senior] .steps li.cur span { box-shadow: none; }
+html[data-look=senior] .steps p { font-weight: 500; }
+
+/* System cursor in the senior look. */
+html[data-look=senior], html[data-look=senior] body { cursor: auto; }
+html[data-look=senior] :is(a, button, [role=button], [role=tab], [role=switch], [role=radio], [role=menuitem], [role=checkbox], label, select, summary, input[type=checkbox], input[type=radio], .cursor-pointer) { cursor: pointer; }
+
+/* Night: neutral graphite instead of the junior look's deep indigo. */
+html[data-look=senior][data-theme=dark] .paused,
+html[data-look=senior][data-theme=dark] body.embed .paused { background: rgba(9, 11, 20, 0.84); }
+html[data-look=senior][data-theme=dark] .chapter-menu { background: #121523; }
+html[data-look=senior][data-theme=dark] .chapter-item.active { background: var(--kj-primary-soft); }
+html[data-look=senior][data-theme=dark] .math:not(.lc-free),
+html[data-look=senior][data-theme=dark] .lc-board { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 50px -28px rgba(0, 0, 0, 0.9); }
+
+/* The lesson cover is a "studio" panel, like the senior home hero: deep graphite lit by an
+   indigo and teal glow over a fine grid, in light and dark mode alike. */
+html[data-look=senior] .cover,
+html[data-look=senior] body.embed .cover {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(60% 80% at 12% 0%, rgba(88, 80, 236, 0.55), transparent 62%),
+    radial-gradient(50% 70% at 100% 100%, rgba(20, 184, 166, 0.32), transparent 62%),
+    linear-gradient(180deg, #161a30 0%, #0d0f1e 100%) !important;
+}
+html[data-look=senior] .cover h1 { color: #f6f7fc !important; font-weight: 600 !important; letter-spacing: -0.03em !important; }
+html[data-look=senior] .cover p { color: #c6cae2 !important; }
+html[data-look=senior] .cover .eyebrow { background: rgba(255, 255, 255, 0.08) !important; border: 1px solid rgba(255, 255, 255, 0.12); color: #c9c5ff !important; border-radius: 8px !important;
+  font-family: "JetBrains Mono", ui-monospace, monospace !important; font-weight: 500 !important; letter-spacing: 0.16em !important; }
+html[data-look=senior] .cover .start-btn { background: #ffffff !important; color: #111427 !important; box-shadow: 0 12px 30px -12px rgba(255, 255, 255, 0.45) !important; }
+html[data-look=senior] .cover .plain { color: #c6cae2 !important; }
+html[data-look=senior] .cover .plain:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08) !important; color: #fff !important; }
+html[data-look=senior] .cover .refresher summary { color: #b4aeff !important; }
+html[data-look=senior] .cover .refresher[open] dl { background: rgba(255, 255, 255, 0.06) !important; border-color: rgba(255, 255, 255, 0.12) !important; color: #c6cae2 !important; }
+html[data-look=senior] .cover .refresher dt { color: #f6f7fc !important; }
+
+/* Mustard primary: the main buttons carry dark text (white on mustard is hard to read). */
+html[data-skin] .start-btn, html[data-skin] .start-btn:hover { color: rgb(var(--brand-on)); }

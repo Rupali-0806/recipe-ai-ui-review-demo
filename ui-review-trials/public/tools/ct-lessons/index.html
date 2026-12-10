@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- The app's primary colour and its shades (one line to change: public/brand.js). -->
+<script src="/brand.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f6fa">
+<title>Little by Little · Interactive Maths</title>
+<meta name="description" content="Narrated, interactive maths lessons for Grades 5–8 that pause for your answer and choose the next explanation from it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233758ba'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='24' fill='white'%3E0%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="premium.css">
+<link rel="stylesheet" href="../canvas/canvas.css">
+<link rel="stylesheet" href="learn.css">
+<link rel="stylesheet" href="g5-angle-turns.css">
+<link rel="stylesheet" href="refine.css">
+</head>
+<body>
+<main class="app">
+  <header class="masthead">
+    <a class="brand" href="#/" aria-label="All lessons"><span class="brand-mark">0</span><span>little by little<span class="brand-sub">A MATHS EXPLORATION</span></span></a>
+    <span class="grade-pill" id="gradePill">GRADES 5 <span>–</span> 8</span>
+    <div class="mast-actions">
+      <button id="homeBtn" class="plain" hidden>All lessons</button>
+      <button id="chaptersBtn" class="plain" hidden aria-haspopup="true" aria-expanded="false">Chapters <span aria-hidden="true">☰</span></button>
+    </div>
+  </header>
+
+  <section id="home" class="home" aria-labelledby="homeTitle">
+    <div class="home-hero">
+      <div class="eyebrow">WATCH. ANSWER. SEE WHAT FOLLOWS.</div>
+      <h1 id="homeTitle">Maths that <em>listens.</em></h1>
+      <p>Each lesson plays like a narrated video. It pauses for your answer, and what you choose decides the explanation that comes next.</p>
+    </div>
+    <div id="capsuleList" class="capsule-list"></div>
+  </section>
+
+  <!-- The player card, the note under it and the chapters menu come from the shared lesson canvas (../canvas). -->
+</main>
+<script src="../canvas/canvas.js"></script>
+<script>LessonCanvas.build(document.querySelector('main.app'));</script>
+<script>
+  // The lesson player's code is served only to signed-in users whose school has this course
+  // (GET /api/modules/tools/<tool>.js, backend/services/protected_tools.py), so it can't be downloaded without an account.
+  window.loadTool = function (tool) {
+    var t = ''; try { t = localStorage.getItem('recipeai_token') || ''; } catch (e) {}
+    return fetch('/api/modules/tools/' + tool + '.js', { headers: t ? { Authorization: 'Bearer ' + t } : {}, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+      .then(function (src) { var s = document.createElement('script'); s.textContent = src; document.body.appendChild(s); });
+  };
+</script>
+<script>
+  loadTool('ct-lessons').catch(function (e) {
+    var note = document.getElementById('lessonNote');
+    if (note) note.textContent = e.message === '401' ? 'Please sign in again to open this lesson.' : 'This lesson could not be loaded.';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+<!-- The app's primary colour and its shades (one line to change: public/brand.js). -->
+<script src="/brand.js"></script>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/logos/rai-favicon-64.png?v=6" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/logos/rai-icon-512.png?v=6" />
+    <link rel="apple-touch-icon" href="/logos/rai-apple-touch.png?v=6" />
+    <meta name="theme-color" content="#5B6EE8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Rai by Recipe AI — an AI-guided learning platform for school students, teachers, parents and schools. A product of Eigenloop AI Private Limited." />
+    <meta name="author" content="Eigenloop AI Private Limited" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rai — Recipe AI</title>
+    <!-- Fonts are served from our own server (public/fonts), never from Google. -->
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <!-- Paint the student's last look (junior/senior, light/dark) before the app loads, so a
+         reload in dark mode never flashes light. src/theme/UiTheme.tsx keeps this key current. -->
+    <script>
+      try {
+        var l = JSON.parse(localStorage.getItem("rai:ui:last") || "null");
+        if (l && (l.kind === "junior" || l.kind === "middle" || l.kind === "senior")) {
+          var r = document.documentElement;
+          r.dataset.ui = l.kind; r.dataset.theme = l.dark ? "dark" : "light";
+          if (l.dark) { r.classList.add("dark"); r.style.colorScheme = "dark"; }
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="antialiased">
+    <noscript>Rai needs JavaScript enabled to run.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,115 @@
+/* Premium layer for AI Explorer — loaded after explorer.css. It only restyles:
+   every experiment's data, rules, steps and text stay exactly as they are.
+   Matches the Recipe AI app: Plus Jakarta Sans, frosted glass, soft lavender
+   depth, 3D illustrations (see ../shared/emoji3d.js). */
+
+.ae-app {
+  --purple: #6d5bd8;
+  --purple-deep: #4b3bb0;
+  --ink: #1f2440;
+  --muted: #6e6a8c;
+  --glass: rgba(255, 255, 255, 0.78);
+  --line: rgba(120, 104, 200, 0.16);
+  font-family: "Plus Jakarta Sans", ui-rounded, system-ui, sans-serif;
+  letter-spacing: -0.005em;
+}
+
+/* 3D illustrations: inline (cards, buttons, labels) and inside scenes */
+.ae-app img.emoji3d { width: 1.18em; height: 1.18em; object-fit: contain; vertical-align: -0.24em; display: inline-block; filter: drop-shadow(0 2px 2px rgba(48, 36, 110, 0.18)); }
+.ae-app svg g.emoji3d image { filter: drop-shadow(0 6px 6px rgba(48, 36, 110, 0.22)); }
+.ae-brand span img.emoji3d { width: 30px; height: 30px; vertical-align: 0; filter: none; }
+
+/* Buttons: soft depth, gradient primary, gentle press */
+.ae-app button {
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #ffffff, #f7f5ff);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 6px 14px -10px rgba(52, 40, 120, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.ae-app button:hover:not(:disabled) { transform: translateY(-1px); border-color: rgba(109, 91, 216, 0.45); background: linear-gradient(180deg, #ffffff, #f1edff); box-shadow: 0 1px 0 #fff inset, 0 10px 20px -12px rgba(52, 40, 120, 0.55); }
+.ae-app button:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 #fff inset, 0 3px 8px -6px rgba(52, 40, 120, 0.5); }
+.ae-app button.ae-primary {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, #8f86f2 0%, #6d5bd8 55%, #5146c4 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 22px -10px rgba(81, 70, 196, 0.85);
+}
+.ae-app button.ae-primary:hover:not(:disabled) { background: linear-gradient(135deg, #9b93f5 0%, #7564e0 55%, #5649cb 100%); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 14px 28px -12px rgba(81, 70, 196, 0.9); }
+.ae-app button.selected { background: linear-gradient(180deg, #efeaff, #e4dcff); border-color: rgba(109, 91, 216, 0.55); }
+
+/* Workspace: frosted glass card */
+.ae-workspace, .ae-home {
+  background: var(--glass);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 30px 60px -32px rgba(40, 30, 100, 0.35), 0 2px 10px rgba(40, 30, 100, 0.05), 0 1px 0 #fff inset;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+.ae-work-head h2 { font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.ae-top .ae-brand { font-weight: 800; letter-spacing: -0.02em; }
+.ae-brand span { background: linear-gradient(135deg, #8f86f2, #5146c4); box-shadow: 0 8px 18px -8px rgba(81, 70, 196, 0.8); }
+
+/* The scene: a soft studio backdrop with a glowing floor */
+.ae-surface:has(> .ae-scene) {
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 70% at 50% 100%, rgba(186, 172, 255, 0.28) 0%, rgba(186, 172, 255, 0) 60%),
+    radial-gradient(60% 60% at 15% 10%, rgba(255, 214, 230, 0.35) 0%, rgba(255, 214, 230, 0) 70%),
+    radial-gradient(60% 60% at 90% 0%, rgba(190, 220, 255, 0.4) 0%, rgba(190, 220, 255, 0) 70%),
+    linear-gradient(180deg, #fbfaff 0%, #f3f0ff 100%);
+  box-shadow: 0 1px 0 #fff inset, 0 0 0 1px rgba(120, 104, 200, 0.08) inset;
+}
+.ae-scene path[d^="M75 340H830"] { stroke: #d8d0f3; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 6px 6px rgba(80, 60, 160, 0.12)); }
+.ae-scene text:not([font-size]) { fill: #5b557c; font-weight: 700; }
+
+/* The graph */
+.ae-surface:has(> .ae-graph) { border-radius: 22px; background: linear-gradient(180deg, #ffffff, #f8f6ff); box-shadow: 0 0 0 1px rgba(120, 104, 200, 0.08) inset; }
+.ae-graph text { fill: #6e6a8c; font-weight: 600; }
+.ae-graph circle { filter: drop-shadow(0 2px 3px rgba(60, 44, 140, 0.25)); }
+.ae-graph .ae-star { fill: #f2b13a; filter: drop-shadow(0 0 6px rgba(242, 177, 58, 0.65)); }
+
+/* Sliders */
+.ae-tools input[type=range] { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #c9c1ff, #e9e5ff); outline: none; min-height: 0; }
+.ae-tools input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffffff 30%, #7b6be3 31%, #5146c4 100%); box-shadow: 0 4px 10px -2px rgba(81, 70, 196, 0.6); cursor: pointer; border: 0; }
+.ae-tools input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #6d5bd8; border: 3px solid #fff; box-shadow: 0 4px 10px -2px rgba(81, 70, 196, 0.6); cursor: pointer; }
+.ae-tools output { font-weight: 800; color: var(--purple-deep); font-variant-numeric: tabular-nums; }
+.ae-tools label { color: var(--muted); font-weight: 600; }
+
+/* Data table */
+.ae-data-panel { background: rgba(255, 255, 255, 0.72); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 26px -20px rgba(40, 30, 100, 0.45); }
+.ae-data-panel th { background: linear-gradient(180deg, #f3f0ff, #ebe6ff); color: #4b3bb0; }
+.ae-data-panel h3 { color: var(--ink); font-weight: 800; }
+
+/* Hub cards */
+.ae-app button.ae-card { background: rgba(255, 255, 255, 0.82); border: 1px solid var(--line); border-radius: 22px; }
+.ae-app button.ae-card:hover { transform: translateY(-4px); box-shadow: 0 18px 30px -18px rgba(81, 70, 196, 0.55); }
+.ae-card-icon { font-size: 44px; }
+
+/* Pills and chips */
+.ae-concept-pill, .ae-card-tag { background: rgba(109, 91, 216, 0.1); border-color: rgba(109, 91, 216, 0.22); color: #4b3bb0; }
+.ae-record { background: rgba(109, 91, 216, 0.08); color: #4b3bb0; font-weight: 600; }
+
+/* Results and completion */
+.ae-result { color: var(--purple-deep); }
+.ae-medal { background: radial-gradient(circle at 35% 30%, #fff6d6, #ffe08a); box-shadow: 0 16px 30px -14px rgba(214, 160, 40, 0.7); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ae-app button, .ae-app button.ae-card { transition: none; }
+}
+
+/* Interface icons are SVG (no emoji in the tool's own controls) */
+.ae-app svg.ae-svg { width: 1.15em; height: 1.15em; vertical-align: -0.2em; display: inline-block; flex: none; }
+.ae-app button svg.ae-svg { margin-right: 0.3em; }
+.ae-app button.ae-icon svg.ae-svg { margin: 0; width: 20px; height: 20px; }
+.ae-brand span { color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.ae-brand span svg.ae-svg { width: 22px; height: 22px; margin: 0; }
+.ae-result svg.ae-svg { color: #d39b1c; }
+.ae-medal { display: inline-flex; align-items: center; justify-content: center; color: #a86b0c; }
+.ae-medal svg.ae-svg { width: 46px; height: 46px; }
+.ae-card-tag svg.ae-svg, .ae-concept-pill svg.ae-svg { width: 1em; height: 1em; }
+.ae-home-visual span svg.ae-svg { width: 40px; height: 40px; color: #6d5bd8; }
+.ae-home-visual .ae-arrow svg.ae-svg { width: 24px; height: 24px; color: #b7aee6; }
+.ae-card-done svg.ae-svg { width: 14px; height: 14px; }
+
+/* The app's own illustrations (../shared/sprites.js) in the scenes */
+.ae-app svg g.sprite { filter: drop-shadow(0 5px 5px rgba(48, 36, 110, 0.16)); }

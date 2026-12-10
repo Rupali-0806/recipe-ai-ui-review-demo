@@ -1,0 +1,59 @@
+/* MathLab colour variables (features/mathlab/palette.ts reads them).
+   Default: the original MathLab look (periwinkle and violet on frosted white).
+   Junior and senior looks: mapped onto the k-* tokens, so day and night both work. */
+
+:root {
+  --ml-ink: #1f2440;
+  --ml-ink-soft: rgba(31, 36, 64, 0.6);
+  --ml-surface: rgba(255, 255, 255, 0.72);
+  --ml-surface-solid: #ffffff;
+  --ml-border: rgba(31, 36, 64, 0.08);
+  --ml-panel: rgba(255, 255, 255, 0.62);
+  --ml-panel-strong: rgba(255, 255, 255, 0.9);
+  --ml-slot-empty: rgba(246, 244, 245, 0.7);
+  --ml-chip-value: linear-gradient(180deg, #ffffff 0%, #f6f5ff 100%);
+  --ml-chip-op: linear-gradient(180deg, #f6f3ff 0%, #ebe5ff 100%);
+  --ml-blue: #5b6ee8;
+  --ml-blue-deep: #4555d6;
+  --ml-blue-soft: #e9ecfd;
+  --ml-blue-line: rgb(var(--brand) / 0.45);
+  --ml-gradient: rgb(var(--brand));
+  --ml-gradient-violet: rgb(var(--brand));
+  --ml-lavender: #efebfe;
+  --ml-lavender-deep: #7d6fea;
+  --ml-mint: #dcfce7;
+  --ml-mint-deep: #15803d;
+  --ml-blush: #fee2e2;
+  --ml-blush-deep: #b91c1c;
+  --ml-peach: #fdeee3;
+  --ml-peach-deep: #e8833a;
+  --ml-shadow: 52 44 140;
+}
+
+:root[data-ui] {
+  --ml-ink: rgb(var(--k-ink));
+  --ml-ink-soft: rgb(var(--k-ink-soft));
+  --ml-surface: rgb(var(--k-surface));
+  --ml-surface-solid: rgb(var(--k-surface));
+  --ml-border: rgb(var(--k-border));
+  --ml-panel: rgb(var(--k-surface-2));
+  --ml-panel-strong: rgb(var(--k-surface));
+  --ml-slot-empty: rgb(var(--k-surface-2));
+  --ml-chip-value: rgb(var(--k-surface));
+  --ml-chip-op: rgb(var(--k-primary-soft));
+  --ml-blue: rgb(var(--k-primary));
+  --ml-blue-deep: rgb(var(--k-primary-lip));
+  --ml-blue-soft: rgb(var(--k-primary-soft));
+  --ml-blue-line: rgb(var(--k-primary) / 0.42);
+  --ml-gradient: linear-gradient(135deg, rgb(var(--k-primary)) 0%, rgb(var(--k-primary-lip)) 100%);
+  --ml-gradient-violet: linear-gradient(135deg, rgb(var(--k-primary)) 0%, rgb(var(--k-primary-lip)) 100%);
+  --ml-lavender: rgb(var(--k-primary-soft));
+  --ml-lavender-deep: rgb(var(--k-primary-ink));
+  --ml-mint: rgb(var(--k-mint-soft));
+  --ml-mint-deep: rgb(var(--k-mint-ink));
+  --ml-blush: rgb(var(--k-coral-soft));
+  --ml-blush-deep: rgb(var(--k-coral-ink));
+  --ml-peach: rgb(var(--k-sun-soft));
+  --ml-peach-deep: rgb(var(--k-sun-lip));
+  --ml-shadow: var(--k-shadow);
+}

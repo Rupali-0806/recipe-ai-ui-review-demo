@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- The app's primary colour and its shades (one line to change: public/brand.js). -->
+<script src="/brand.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Explorer · Standalone learning tool</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="explorer.css">
+<link rel="stylesheet" href="premium.css">
+<script>
+  // Embedded in Recipe AI (?embed=1), the experiment sits on the shared lesson canvas (../canvas):
+  // the same screen, narration bar and control dock as every other lesson.
+  if (new URLSearchParams(location.search).has('embed')) {
+    for (const href of ['../canvas/canvas.css', 'in-canvas.css']) {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l);
+    }
+  }
+</script>
+<link rel="stylesheet" href="focused-experience.css">
+<link rel="stylesheet" href="target-board-copy.css">
+<link rel="stylesheet" href="target-grades.css">
+<style>html,body{margin:0;background:transparent}</style>
+</head>
+<body>
+<main id="ai-explorer"></main>
+<script src="../canvas/canvas.js"></script>
+<script src="../shared/emoji/manifest.js"></script>
+<script src="../shared/sprites.js"></script>
+<script src="../shared/emoji3d.js"></script>
+<script>
+  // The lesson player's code is served only to signed-in users whose school has this course
+  // (GET /api/modules/tools/<tool>.js, backend/services/protected_tools.py), so it can't be downloaded without an account.
+  window.loadTool = function (tool) {
+    var t = ''; try { t = localStorage.getItem('recipeai_token') || ''; } catch (e) {}
+    return fetch('/api/modules/tools/' + tool + '.js', { headers: t ? { Authorization: 'Bearer ' + t } : {}, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+      .then(function (src) { var s = document.createElement('script'); s.textContent = src; document.body.appendChild(s); });
+  };
+</script>
+<script>
+loadTool('ai-explorer').then(function () {
+  var q = new URLSearchParams(location.search), embed = q.has('embed');
+  var opts = { persist: !embed, embed: embed };
+  var root = document.getElementById('ai-explorer');
+  var bridge = embed ? AIExplorerCanvas.attach(root) : null;
+  var mount = function (acts) {
+    if (acts) { opts.activities = acts; opts.persist = false; }
+    if (window.Emoji3D) Emoji3D.watch(root);
+    window.explorer = AIExplorer.mount(root, opts);
+    if (bridge) bridge.ready(window.explorer);
+    if (acts) { var c = document.querySelector('[data-act="select"][data-index="0"]'); if (c) c.click(); }
+  };
+  if (AIExplorerGenerated.code) AIExplorerGenerated.load().then(mount, function () { root.textContent = 'This experiment could not be loaded.'; });
+  else mount(null);
+}, function (e) {
+  document.getElementById('ai-explorer').textContent = e.message === '401' ? 'Please sign in again to open this experiment.' : 'This experiment could not be loaded.';
+});
+</script>
+</body>
+</html>

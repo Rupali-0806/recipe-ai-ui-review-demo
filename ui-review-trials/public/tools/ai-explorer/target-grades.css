@@ -1,0 +1,249 @@
+/* Target board · Grade 6–10 (explorer.js, the grade stages): the side panel for Split, Train, Error and
+   Test, and the graph marks they add. Same palette, type and controls as the original Target board. */
+.tg-panel { display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+.tg-panel h3 { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.tg-panel h3 span { font-size: 13px; font-weight: 600; color: #8b769b; }
+.tg-panel .ae-primary { width: 100%; justify-content: center; margin-top: auto; }
+
+.tg-set { display: grid; gap: 3px; padding: 10px 12px; border-radius: 14px; background: #f6f2fc; border: 1px solid #ebe3f6; }
+.tg-set b { color: #3f3452; }
+.tg-set span, .tg-set small { color: #6f607f; }
+.tg-set-test { background: #fff; border-style: dashed; border-color: #cdbfe0; }
+
+
+.tg-big { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; background: #e8f4ed; border: 1px solid #c4dfcf; }
+.tg-big.bad { background: #fff2e4; border-color: #efd2ae; }
+.tg-big strong { font-size: 40px; line-height: 1; font-weight: 800; color: #2f6d53; }
+.tg-big.bad strong { color: #b06a2a; }
+.tg-big span { font-weight: 700; color: #3f3452; }
+.tg-big small { display: block; font-weight: 600; color: #7d6f8e; }
+
+.tg-buttons { display: flex; gap: 8px; }
+.tg-buttons button { flex: 1; justify-content: center; }
+
+.tg-panel table tr.tg-wrong td { color: #b06a2a; font-weight: 700; }
+.tg-done { font-weight: 700; color: #4b3f63; }
+
+/* Graph: testing throws keep their own group's mark and colour, with a ring around each; the ones not checked yet are faded. */
+/* (Outranks the canvas's white outline on every point: in-canvas.css .ae-point circle.) */
+html body .ae-app .ae-graph .ae-point.tg-hollow circle.tg-test-ring, .ae-graph .tg-legend .tg-test-ring { fill: #fff; stroke: #7050bd; stroke-width: 2.5; stroke-dasharray: 4 3; filter: none; }
+.ae-graph .tg-unchecked > :not(.tg-test-ring) { opacity: .45; }
+
+/* While Rio explains (or the lesson is paused), the panel's controls fade like the original's. */
+.ae-focused:is(.ae-guide-lock, .ae-held) .tg-panel button { opacity: .4; filter: grayscale(.6); }
+
+/* The test results table: compact, one line per throw. */
+.tg-panel table { font-size: 13px; }
+.tg-panel th, .tg-panel td { white-space: nowrap; padding: 6px 5px; }
+.tg-big strong { font-size: 34px; }
+.tg-big span { font-size: 15px; }
+
+.tg-chart-box { display: grid; gap: 4px; padding: 10px 12px; border-radius: 14px; background: #f8f5fc; border: 1px solid #ebe3f6; }
+.tg-chart-box > div { display: flex; justify-content: space-between; gap: 8px; }
+.tg-chart-box span { color: #7d6f8e; }
+.tg-chart-box b { color: #3f3452; }
+.tg-chart-box small { color: #7d6f8e; }
+/* The average error after each round: a small chart with axes (explorer.js errorChart). */
+.tg-chart { width: 100%; height: auto; max-height: 190px; display: block; }
+.tg-chart text { font: 600 12px var(--sans, "Lexend", system-ui, sans-serif); fill: #6f607f; }
+.tg-chart .tg-cl { font-weight: 700; fill: #4b3f63; }
+.tg-chart .tg-cg { stroke: #efe9f6; }
+.tg-chart .tg-ca { fill: none; stroke: #4b3f63; stroke-width: 2; }
+.tg-chart .tg-cstop { font-weight: 800; fill: #2f6d53; }
+
+/* Training panel: compact, so One step / Play / Freeze always stay in view. */
+.tg-panel[data-phase="train"] { gap: 8px; }
+.tg-panel[data-phase="train"] .tg-chart-box { padding: 7px 10px; gap: 2px; font-size: 14px; }
+.tg-panel[data-phase="train"] .tg-buttons button, .tg-panel[data-phase="train"] .ae-primary { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+
+/* Rio's words: their own fixed strip under the board, for every experiment (in-canvas.css, "Subtitles"). */
+
+/* The student's own boundary while the computer learns: the same drawing, faint and dotted, behind its circle. */
+.ae-graph .tg-own { opacity: .5; pointer-events: none; }
+.ae-graph .tg-own :is(ellipse, circle, rect, path) { stroke-dasharray: 3 6; fill: none !important; }
+.ae-graph .tg-own .ae-handle { display: none; }
+
+/* Training data and testing data: a dot for each in the panel, and the testing throws turning hollow. */
+.tg-dot { display: inline-block; width: 11px; height: 11px; margin-right: 4px; border-radius: 50%; background: #9773ce; vertical-align: -1px; }
+.tg-dot.ring { background: #8b769b; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #7050bd; margin: 0 7px 0 3px; }
+.tg-panel[data-phase="split"] .tg-set { gap: 4px; }
+.ae-graph .tg-hollow .tg-test-ring { animation: tg-set-aside .9s ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes tg-set-aside { from { opacity: .3; transform: translateY(-6px); } }
+
+/* The example row the hand adds while showing how to collect (removed when the demo ends). */
+.tg-demo-row td { color: #8b769b; font-style: italic; background: #f6f2fc; }
+
+/* Rio's pointer. explorer.js moves it every frame with a spring (no CSS transition on the position, so it never
+   stutters); it fades in and out, bobs gently when pointing, presses with a ripple, and holds still while dragging. */
+.tg-hand { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .25s ease; will-change: transform; filter: drop-shadow(0 6px 10px rgba(60, 40, 140, .35)); }
+.tg-hand.on { opacity: 1; }
+.tg-hand[hidden] { display: none; }
+.tg-hand svg { display: block; transform-origin: 5px 3px; transition: transform .2s ease; }
+.tg-hand-halo { position: absolute; left: -13px; top: -15px; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(closest-side, rgba(108, 92, 245, .28), rgba(108, 92, 245, 0)); transition: transform .3s ease, opacity .3s ease; }
+.tg-hand[data-mode="point"] .tg-hand-halo { animation: tg-halo 1.6s ease-in-out infinite; }
+.tg-hand[data-mode="point"] svg { animation: tg-hand-bob 1.6s ease-in-out infinite; }
+.tg-hand[data-mode="tap"] svg { animation: tg-hand-tap 1.4s ease-in-out infinite; }
+.tg-hand[data-mode="drag"] svg { transform: scale(.92); }
+.tg-hand[data-mode="move"] .tg-hand-halo { opacity: .4; }
+.tg-hand-ripple { position: absolute; left: -9px; top: -11px; width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(108, 92, 245, .6); opacity: 0; }
+.tg-hand[data-mode="tap"] .tg-hand-ripple { animation: tg-hand-ripple 1.4s ease-out infinite; }
+@keyframes tg-hand-bob { 50% { transform: translate(-2px, -4px); } }
+@keyframes tg-halo { 50% { transform: scale(1.25); opacity: .7; } }
+@keyframes tg-hand-tap { 0%, 100% { transform: none; } 35%, 50% { transform: translate(1px, 2px) scale(.88); } }
+@keyframes tg-hand-ripple { 0%, 35% { opacity: 0; transform: scale(.4); } 45% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .tg-hand, .tg-hand svg, .tg-hand-ripple, .tg-hand-halo { animation: none !important; transition: none !important; } }
+.tg-hand-in { position: relative; transform-origin: 5px 3px; transition: transform .3s; }
+
+
+/* ── Graph: the legend naming what the points are ── */
+.ae-graph .tg-legend text { font: 600 13px var(--sans, "Lexend", system-ui, sans-serif); fill: #3f3452; }
+.ae-graph .tg-legend .tg-lg-star { font-size: 15px; fill: #c08a1e; }
+
+/* ── Training → testing: the model locks with a pulse and the training throws step back… ── */
+.ae-graph.tg-freezing .ae-point { opacity: .18; transition: opacity .8s ease; }
+.ae-graph.tg-freezing .tg-model { animation: tg-lock 1.1s ease-in-out both; }
+.ae-graph.tg-freezing :is(.tg-ring, .tg-before) { opacity: 0; transition: opacity .3s; }
+@keyframes tg-lock { 0% { stroke-width: 3; } 40% { stroke-width: 7; fill: #9773ce44; } 100% { stroke-width: 3; } }
+/* …then the testing throws come back one after another, and the panel fades across. */
+.ae-graph.tg-enter .tg-unchecked { animation: tg-come-back .55s cubic-bezier(.3, 1.3, .5, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes tg-come-back { from { opacity: 0; transform: scale(.2); } }
+.tg-panel.tg-swap { animation: tg-swap .45s ease both; }
+@keyframes tg-swap { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .ae-graph.tg-enter .tg-unchecked, .tg-panel.tg-swap, .ae-graph.tg-freezing .tg-model { animation: none !important; } }
+
+/* ── Side panel: fewer boxes. One card for the data and the student's turn, rows split by thin lines, no inner cards. ── */
+body.tg-grade.lc-explorer .ae-workspace { row-gap: 0; }
+body.tg-grade.lc-explorer .ae-data-panel { border-radius: 20px 20px 0 0; border-bottom: 0; box-shadow: none; }
+body.tg-grade.lc-explorer .ae-data-panel:last-child, body.tg-grade.lc-explorer .ae-data-panel.tg-panel { border-radius: 20px; border-bottom: 1px solid var(--lc-line); grid-row: 1 / 3; }
+/* Grade 9's checking throws: the panel shares the column with the sliders, so it takes only the top row. */
+body.tg-grade.lc-explorer .ae-workspace:has(> .ae-tools) .ae-data-panel.tg-panel { grid-row: 1; border-radius: 20px 20px 0 0; border-bottom: 0; }
+/* The slider box keeps its hint and its count inside it, one under the other (they wrapped into a second column, off the panel). */
+body.tg-grade.lc-explorer .ae-workspace > .ae-tools { flex-wrap: nowrap; }
+body.tg-grade.lc-explorer .ae-workspace > .ae-tools > :is(.ae-auto-hint, .ae-trial-count) { flex: none; }
+body.tg-grade.lc-explorer .ae-workspace > .ae-tools { border-radius: 0 0 20px 20px; border: 1px solid var(--lc-line); border-top: 1px dashed #e3dbef; box-shadow: none; background: #fff; position: relative; z-index: 2; }
+body.tg-grade .tg-set { background: none; border: 0; border-left: 4px solid #9773ce; border-radius: 0; padding: 4px 0 4px 12px; }
+body.tg-grade .tg-set-test { border-left: 4px dashed #b7a5c9; }
+body.tg-grade .tg-chart-box { background: none; border: 0; border-top: 1px solid #efe9f6; border-radius: 0; padding: 8px 0 0; }
+body.tg-grade .tg-big { background: none; border: 0; border-top: 1px solid #efe9f6; border-radius: 0; padding: 10px 2px; }
+
+/* ── Layout (Grade 6–10 only): no title above the board, the whole block about 1 cm narrower on each side, and the
+   board and the student's panel shared 60 : 40. Colours stay the look's own (only spacing changes here). ── */
+body.tg-grade.in-player .scene-head { display: none; }
+@media (min-width: 900px) {
+  body.tg-grade.lc-explorer.in-player .math.lc-free { margin-left: 38px; margin-right: 38px; }
+  body.tg-grade.lc-explorer .ae-workspace { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+
+/* ── Graph paper (Grade 6–10): small squares over the whole board, out to its edges, and the two axes drawn bold. ── */
+body.tg-grade .ae-surface:has(> .ae-graph) { overflow: hidden; }
+body.tg-grade .ae-graph { overflow: visible; }
+.ae-graph .tg-paper .tg-pn { stroke: #efe9f7; stroke-width: 1; }
+.ae-graph .tg-paper .tg-pj { stroke: #ddd2ec; stroke-width: 1.2; }
+.ae-graph .tg-axes { stroke: #3f3452; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Words on the graph stay readable over the lines. */
+body.tg-grade .ae-graph .ae-axis text, .ae-graph .tg-legend text { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+
+/* Each group's mark in its own colour, as on the graph. */
+.tg-m { font-style: normal; }
+.tg-panel td > .tg-m { font-size: 18px; }
+/* The checking table: every row in view at once, with no scrolling. */
+html body.tg-grade .tg-panel[data-phase="testset"] :is(th, td) { padding-top: 3px; padding-bottom: 3px; line-height: 1.35; }
+.tg-m0 { color: #7d55c7; }
+.tg-m1 { color: #d98a2b; }
+.tg-both { margin: 0; color: #4b3f63; }
+
+/* ── The boundary's equation (Grade 6–10), typeset as maths, large, under Check ── */
+body.tg-grade .ae-equation-box { display: none; }
+.tg-eq { margin-top: 12px; padding: 14px 12px 10px; border-top: 1px solid #efe9f6; text-align: center; color: #2c2340; }
+.tg-eq math { font-size: 30px; font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", math; }
+.tg-eq p { margin: 8px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; color: #6f607f; font-weight: 600; }
+
+/* The opening films (Grade 6–10): the two groups named in their own colours. */
+.ae-focused .ae-film-screen text:is(.film-g0, .film-g1) { font-size: 24px; font-weight: 800; }
+.ae-focused .ae-film-screen text.film-g0 { fill: #7d55c7; }
+.ae-focused .ae-film-screen text.film-g1 { fill: #bc773c; }
+
+/* ── The right-hand panel (Grade 6–10): every text size 2px larger than the shared panel's. ── */
+html body.tg-grade.lc-explorer :is(.ae-data-panel, .ae-side-panel, .ae-workspace > .ae-tools) { font-size: 19px; }
+html body.tg-grade.lc-explorer .ae-workspace :is(.ae-tools label, .ae-tools output, .ae-auto-hint, .ae-trial-count, .ae-tools > span) { font-size: 19px; }
+html body.tg-grade.lc-explorer .ae-workspace :is(.ae-data-panel, .ae-tools) button { font-size: 19px; }
+html body.tg-grade.lc-explorer .ae-workspace .ae-tools .ae-new-value { font-size: 22px; }
+html body.tg-grade.lc-explorer .ae-data-panel h3 { font-size: 18px; }
+html body.tg-grade.lc-explorer .ae-data-panel h3 span { font-size: 15px; }
+html body.tg-grade.lc-explorer .ae-data-panel th { font-size: 15px; }
+html body.tg-grade.lc-explorer .ae-data-panel td { font-size: 16.5px; }
+html body.tg-grade.lc-explorer .ae-data-panel .ae-table-empty { font-size: 16px; }
+/* The fitting panel's smaller buttons, shape icons and result. */
+html body.tg-grade.lc-explorer .ae-workspace .ae-side-panel :is(button, .ae-result) { font-size: 16px; }
+html body.tg-grade.lc-explorer .ae-side-panel .ae-shape-icon { font-size: 22px; }
+/* The grade panels: the training rows and chart heading, and the big error / accuracy. */
+html body.tg-grade.lc-explorer .tg-panel[data-phase="train"] .tg-chart-box { font-size: 18px; }
+html body.tg-grade.lc-explorer .tg-panel .tg-big span { font-size: 17px; }
+html body.tg-grade.lc-explorer .tg-panel .tg-big strong { font-size: 36px; }
+
+/* ── Step cards (Grade 6–10 panels): each step numbered, in words a screenshot can explain on its own, large. ── */
+.tg-step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; padding: 5px 2px 6px; border-bottom: 1px solid #efe9f6; }
+.tg-step:last-of-type { border-bottom: 0; }
+.tg-step-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #efe8fb; color: #6c4fb3; font-weight: 800; font-size: 17px; }
+.tg-step h4 { margin: 3px 0 1px; font-size: 16px; font-weight: 700; color: #7d6f8e; }
+.tg-step .tg-big-line { margin: 0; font-size: 20px; font-weight: 800; color: #2c2340; }
+.tg-step .tg-note { margin: 2px 0 0; font-size: 16px; color: #5d4f6e; }
+.tg-step .tg-note small { font-size: 14px; color: #8b769b; }
+/* A sum on one line, its parts appearing as Rio says them. */
+.tg-sum { margin: 2px 0 0; font-size: 19px; color: #3f3452; font-variant-numeric: tabular-nums; }
+.tg-sum .tg-calc { display: inline-block; margin: 0; font-size: inherit; white-space: pre-wrap; }
+/* A calculation, one line at a time as Rio says it. */
+.tg-calc { margin: 2px 0 0; font-size: 19px; color: #3f3452; font-variant-numeric: tabular-nums; transition: opacity .45s ease, transform .45s ease; }
+.tg-calc.tg-later { opacity: 0; transform: translateY(6px); }
+.tg-calc-end b { color: #6c4fb3; font-size: 23px; }
+@media (prefers-reduced-motion: reduce) { .tg-calc { transition: none; } }
+/* A number's error on the graph: the distance from the point to the line. */
+.ae-graph .tg-errbar .tg-eb-line { stroke: #c27a35; stroke-width: 3; stroke-dasharray: 5 4; }
+.ae-graph .tg-errbar .tg-eb-cap { stroke: #c27a35; stroke-width: 2.5; }
+.ae-graph .tg-errbar text { font: 700 14px var(--sans, "Lexend", system-ui, sans-serif); fill: #b06a2a; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.ae-graph .tg-errbar.small text { font-size: 12px; }
+.ae-graph .tg-errbar.big .tg-eb-line { stroke-width: 4; }
+.ae-graph .tg-predicted { fill: #fff; stroke: #7050bd; stroke-width: 3; }
+/* Graph-note axes: the origin, the arrows' letters, and the key naming x and y in the top-right corner. */
+.ae-graph .tg-axes.tg-arrow { stroke-linejoin: round; }
+.ae-graph .tg-origin { font: 700 14px var(--sans, "Lexend", system-ui, sans-serif); fill: #3f3452; }
+.ae-graph .tg-axis-letter { font: italic 700 16px "Cambria Math", "STIX Two Math", Georgia, serif; fill: #3f3452; }
+.ae-graph .tg-axis-key text { font: 600 13px var(--sans, "Lexend", system-ui, sans-serif); fill: #3f3452; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.ae-graph .tg-axis-key .tg-ak-l { font-weight: 800; fill: #6c4fb3; }
+/* The equation's details, as points under it. */
+.tg-eq ul { margin: 10px 0 0; padding: 0 0 0 22px; text-align: left; display: grid; gap: 4px; color: #4b3f63; font-size: 17px; }
+.tg-eq li::marker { color: #9773ce; }
+/* The fitting panel is only as tall as what it holds (no empty space under the equation). */
+body.tg-grade.lc-explorer .ae-workspace .ae-side-panel { align-self: start; grid-row: 1 / 3; }
+/* The end screen's real-world example, as a picture with its sentence. */
+.tg-world { margin: 0 auto 4px; max-width: 430px; }
+.tg-world svg { display: block; width: 100%; height: auto; }
+.tg-world figcaption { margin-top: 4px; font-size: 17px; font-weight: 600; color: #4b3f63; text-align: center; }
+.tg-world .tg-w-label { font: 700 20px var(--sans, "Lexend", system-ui, sans-serif); fill: #3f3452; }
+.tg-world .tg-w-small { font: 600 16px var(--sans, "Lexend", system-ui, sans-serif); fill: #6f607f; }
+
+/* ── The pictures (collecting board and opening films, Grade 6–10) on graph paper, axes crossing at 0. ── */
+.fx-paper .fx-pn { stroke: #efe9f7; stroke-width: 1; }
+.fx-paper .fx-pj { stroke: #ddd2ec; stroke-width: 1.2; }
+.fx-axes { stroke: #3f3452; stroke-width: 3.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fx-origin { font-weight: 700; fill: #3f3452; }
+.fx-letter { font: italic 700 20px "Cambria Math", "STIX Two Math", Georgia, serif; fill: #3f3452; }
+.fx-key text { font-size: 17px; font-weight: 600; fill: #3f3452; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+.fx-key .fx-key-l { font-weight: 800; fill: #6c4fb3; }
+
+/* ── The collecting picture (Grade 6–10) fills its box: it is drawn in the box's own shape, edge to edge. ── */
+body.tg-grade .ae-surface:has(> .ae-scene.ae-film-scene) { overflow: hidden; }
+body.tg-grade .ae-scene.ae-film-scene { display: block; width: 100%; height: 100%; }
+/* The board's axes: its key right-aligned in the corner (scene text is centred by default), and numbers as big as the graph's. */
+body.tg-grade .ae-scene .fx-key text { text-anchor: end; font-size: 21px; }
+body.tg-grade .ae-scene .fx-letter { font-size: 25px; }
+body.tg-grade .ae-scene.ae-film-scene :is(.fx-origin, .film-small) { font-size: 20px; font-weight: 600; fill: #4b3f63; }
+/* The opening films' words beside the graph, and the "?" we can't answer yet. */
+.ae-focused .ae-film-screen text.film-cap { font-size: 30px; font-weight: 800; fill: #3f3452; }
+.ae-focused .ae-film-screen text.film-sub { font-size: 22px; font-weight: 600; fill: #6c5a80; }
+.ae-focused .ae-film-screen text.film-term { font-size: 40px; font-weight: 800; fill: #6c4fb3; }
+.ae-focused .ae-film-screen text.film-ask { font-size: 110px; font-weight: 800; fill: #9773ce; paint-order: stroke; stroke: #fff; stroke-width: 6px; }
+/* The Grade 6–10 films' data table: what an AI learns from. */
+.ae-focused .ae-film-screen .film-table { fill: #fff; stroke: #e5dced; stroke-width: 1.5; }
+.ae-focused .ae-film-screen .film-row { stroke: #efe9f6; stroke-width: 1.5; }
+.ae-focused .ae-film-screen text.film-th { font-size: 18px; font-weight: 800; fill: #6c4fb3; }

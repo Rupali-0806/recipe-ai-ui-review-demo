@@ -1,0 +1,39 @@
+/* The staff portals (teacher, parent, school admin, super admin) in the Junior
+   look (grades 5–6, "bright and clean"): components/rai/PortalShell wraps every
+   portal page in `.k-scope.rai-staff` (plus `.k-scope-dark` in dark mode), so
+   the k-* tokens take the Junior values, and the RAI colours every staff page
+   is built from (components/rai/ui.tsx, --rai-*) are re-pointed at them. */
+
+/* Junior's bright-and-clean light values (theme/junior.css :root[data-ui="junior"]). */
+.k-scope.rai-staff:not(.k-scope-dark) {
+  --k-bg-top: var(--page); --k-bg-mid: var(--page); --k-bg-bottom: var(--page);
+  --k-surface: 255 255 255; --k-surface-2: 244 242 251; --k-surface-3: 233 230 246; --k-border: 233 230 244;
+  --k-ink: 27 25 72; --k-ink-soft: 88 86 128; --k-ink-faint: 106 104 144;
+  --k-primary-lip: var(--brand-lip); --k-shadow: 27 25 72;
+  --k-card-shadow: 0 1px 2px rgb(27 25 72 / 0.04), 0 10px 28px -18px rgb(27 25 72 / 0.22);
+  --k-pop-shadow: 0 2px 6px rgb(27 25 72 / 0.06), 0 28px 56px -24px rgb(27 25 72 / 0.32);
+}
+.k-scope.rai-staff.k-scope-dark { --k-card-shadow: 0 10px 28px -18px rgb(0 0 0 / 0.8); color-scheme: dark; }
+
+.k-scope.rai-staff {
+  --rai-ink: rgb(var(--k-ink)); --rai-ink-soft: rgb(var(--k-ink-soft)); --rai-ink-faint: rgb(var(--k-ink-faint));
+  --rai-line: rgb(var(--k-border));
+  --rai-violet: rgb(var(--k-primary-ink)); --rai-blue: rgb(var(--k-primary-ink)); --rai-navy: rgb(var(--k-primary-lip)); --rai-sky: rgb(var(--k-sky));
+  --rai-placeholder: rgb(var(--k-ink-faint));
+  --rai-mint: rgb(var(--k-mint-soft)); --rai-mint-ink: rgb(var(--k-mint-ink));
+  --rai-peach: rgb(var(--k-sun-soft)); --rai-peach-ink: rgb(var(--k-sun-ink));
+  --rai-blush: rgb(var(--k-coral-soft)); --rai-blush-ink: rgb(var(--k-coral-ink));
+  --rai-amber: rgb(var(--k-sun-soft)); --rai-amber-ink: rgb(var(--k-sun-ink));
+  --rai-card: rgb(var(--k-surface)); --rai-card-line: rgb(var(--k-border)); --rai-card-shadow: var(--k-card-shadow);
+  --rai-tile: rgb(var(--k-surface-2)); --rai-page: rgb(var(--k-bg-mid));
+  --rai-tint: rgb(var(--k-primary-soft)); --rai-link: rgb(var(--k-primary-ink));
+  --rai-gradient: rgb(var(--k-primary)); --rai-gradient-violet: rgb(var(--k-primary));
+  --rai-btn: rgb(var(--k-primary)); --rai-btn-lip: rgb(var(--k-primary-lip)); --rai-on-btn: rgb(var(--k-on-primary));
+  font-family: "Lexend", system-ui, sans-serif;
+  color: rgb(var(--k-ink));
+  background: rgb(var(--k-bg-mid));
+}
+/* Junior's type throughout (headings used Plus Jakarta Sans in the old portal style). */
+.k-scope.rai-staff :is(.font-display, h1, h2, h3) { font-family: "Lexend", system-ui, sans-serif; }
+/* Cards: Junior's rounded white cards with a hairline and one soft shadow. */
+.k-scope.rai-staff .rounded-3xl.border { border-radius: 24px; }

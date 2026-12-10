@@ -1,0 +1,19 @@
+/* Scoped to Discovering angles through turns and openings. */
+body.angles-turns-lesson #learn { display: none; }
+body.angles-turns-lesson .math { background: linear-gradient(160deg,#fff,#f5f4fc); border: 1px solid #e2def0; border-radius: 20px; }
+body.angles-turns-lesson .angle { margin-inline: auto; }
+body.angles-turns-lesson .angle svg { display: block; width: 100%; max-height: 360px; }
+body.angles-turns-lesson .ang-ghost { stroke: #938aa9; stroke-dasharray: 7 6; stroke-width: 4; opacity: .8; }
+body.angles-turns-lesson .ang-vertex { fill: #e4a22d; stroke: white; stroke-width: 3; }
+body.angles-turns-lesson .ang-turn { stroke: #cc891b; stroke-width: 5; }
+body.angles-turns-lesson .ang-dir { font-size: 21px; }
+body.angles-turns-lesson .ang-cap { font-size: 18px; }
+body.angles-turns-lesson .scene-title { font-size: clamp(23px,3vw,34px); }
+body.angles-turns-lesson .tray { max-width: 720px; margin-inline: auto; }
+body.angles-turns-lesson .opt-group { justify-content: center; gap: 10px; }
+body.angles-turns-lesson .answer-btn { min-height: 48px; border-radius: 12px; }
+body.angles-turns-lesson .steps { display: none; }
+@media(max-width:600px) {
+ body.angles-turns-lesson .angle svg { max-height: 280px; }
+ body.angles-turns-lesson .opt-group.ctl { display: grid; grid-template-columns: 1fr; }
+}

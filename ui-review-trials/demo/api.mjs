@@ -1,4 +1,6 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
+import geoip from "geoip-lite";
 import { modules, scripts, tools, topics } from "./content.mjs";
 import { accounts, reviewPortal, student as user } from "./classroom.mjs";
 import { narrate } from "./narration.mjs";
@@ -17,6 +19,16 @@ async function readBody(req) {
   const value = JSON.parse(body);
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Expected a JSON object.");
   return value;
+}
+
+function loginLocation(req) {
+  const forwardedFor = req.headers["x-forwarded-for"];
+  // Render's public ingress appends the client address to the forwarded chain.
+  const ip = process.env.RENDER === "true" && typeof forwardedFor === "string"
+    ? forwardedFor.split(",").at(-1).trim()
+    : undefined;
+  const location = ip && isIP(ip) ? geoip.lookup(ip) : null;
+  return { city: location?.city || null, country: location?.country || null };
 }
 
 const digest = (value) => createHash("sha256").update(value).digest();
@@ -46,7 +58,7 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
           const accountFields = outcome === "success"
             ? { account: account.username, role: account.role }
             : { attemptedAccount: account?.username ?? null };
-          console.info(JSON.stringify({ event: "auth.login", outcome, status, ...accountFields }));
+          console.info(JSON.stringify({ event: "auth.login", outcome, status, ...accountFields, ...loginLocation(req) }));
         });
         const { username, password, role } = await readBody(req);
         const profile = accounts.get(username);

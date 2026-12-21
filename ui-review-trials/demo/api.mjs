@@ -22,11 +22,16 @@ async function readBody(req) {
 }
 
 function loginLocation(req) {
+  if (process.env.RENDER !== "true") return { city: null, country: null };
+
+  // On the public Render URL, Cloudflare sets the connecting client address.
+  const clientIp = req.headers["cf-connecting-ip"];
   const forwardedFor = req.headers["x-forwarded-for"];
-  // Render's public ingress appends the client address to the forwarded chain.
-  const ip = process.env.RENDER === "true" && typeof forwardedFor === "string"
-    ? forwardedFor.split(",").at(-1).trim()
-    : undefined;
+  const ip = typeof clientIp === "string" && isIP(clientIp)
+    ? clientIp
+    : typeof forwardedFor === "string" && !forwardedFor.includes(",")
+      ? forwardedFor.trim()
+      : undefined;
   const location = ip && isIP(ip) ? geoip.lookup(ip) : null;
   return { city: location?.city || null, country: location?.country || null };
 }

@@ -39,6 +39,11 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
 
     try {
       if (req.method === "POST" && route === "/auth/login") {
+        res.once("finish", () => {
+          const status = res.statusCode;
+          const outcome = status === 200 ? "success" : "failure";
+          console.info(JSON.stringify({ event: "auth.login", outcome, status }));
+        });
         const { username, password, role } = await readBody(req);
         const profile = accounts.get(username);
         if (!profile || (role && profile.role !== role) || typeof password !== "string" || !timingSafeEqual(digest(password), expected)) {

@@ -39,13 +39,18 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
 
     try {
       if (req.method === "POST" && route === "/auth/login") {
+        let account;
         res.once("finish", () => {
           const status = res.statusCode;
           const outcome = status === 200 ? "success" : "failure";
-          console.info(JSON.stringify({ event: "auth.login", outcome, status }));
+          const accountFields = outcome === "success"
+            ? { account: account.username, role: account.role }
+            : { attemptedAccount: account?.username ?? null };
+          console.info(JSON.stringify({ event: "auth.login", outcome, status, ...accountFields }));
         });
         const { username, password, role } = await readBody(req);
         const profile = accounts.get(username);
+        account = profile;
         if (!profile || (role && profile.role !== role) || typeof password !== "string" || !timingSafeEqual(digest(password), expected)) {
           return fail(res, 401, "Incorrect demo username or password.");
         }

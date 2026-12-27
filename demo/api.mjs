@@ -1,3 +1,4 @@
+import { record, adminLogin, auditRoute } from "./audit.mjs";
 import { randomUUID } from "node:crypto";
 import { createEspeak, encodeWav } from "@spelling-creator/spellophone";
 import { ctCode, modules, topics } from "./content.mjs";
@@ -37,7 +38,15 @@ export function createDemoApi() {
 
     try {
       if (req.method === "POST" && route === "/auth/login") {
-        const { username, password } = await readBody(req);
+        const { username, password, code } = await readBody(req);
+        if (username === "demo_super") {
+          const admin = adminLogin(password, code);
+          await record(req, "demo_super", Boolean(admin));
+          if (!admin) return fail(res, 401, "Check your credentials and private access code.");
+          return reply(res, { admin });
+        }
+        await record(req, username === user.username ? user.username : "Unknown",
+          username === user.username && password === "demo123");
         if (username !== user.username || password !== "demo123") {
           return fail(res, 401, "Incorrect demo username or password.");
         }
@@ -46,6 +55,9 @@ export function createDemoApi() {
         return reply(res, { access_token: token, token_type: "bearer", user });
       }
 
+      if (route === "/audit" || route === "/audit/logout") {
+        return auditRoute(req, route, data => reply(res, data), (status, msg) => fail(res, status, msg));
+      }
       const session = sessions.get(req.headers.authorization?.replace(/^Bearer /, ""));
       if (!session) return fail(res, 401, "Sign in to the demo first.");
       const progress = session.progress;

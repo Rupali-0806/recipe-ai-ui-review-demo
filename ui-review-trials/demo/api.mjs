@@ -1,6 +1,6 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
-import geoip from "geoip-lite";
+import { runJob } from "./jobs.mjs";
 import { modules, scripts, tools, topics } from "./content.mjs";
 import { accounts, reviewPortal, student as user } from "./classroom.mjs";
 import { narrate } from "./narration.mjs";
@@ -21,7 +21,7 @@ async function readBody(req) {
   return value;
 }
 
-function loginLocation(req) {
+async function loginLocation(req) {
   if (process.env.RENDER !== "true") return { city: null, country: null };
 
   // On the public Render URL, Cloudflare sets the connecting client address.
@@ -32,8 +32,11 @@ function loginLocation(req) {
     : typeof forwardedFor === "string" && !forwardedFor.includes(",")
       ? forwardedFor.trim()
       : undefined;
-  const location = ip && isIP(ip) ? geoip.lookup(ip) : null;
-  return { city: location?.city || null, country: location?.country || null };
+  if (ip && isIP(ip)) {
+    try { return await runJob("location", ip); }
+    catch { console.warn("Login location unavailable."); }
+  }
+  return { city: null, country: null };
 }
 
 const digest = (value) => createHash("sha256").update(value).digest();
@@ -57,13 +60,13 @@ export function createDemoApi({ password = process.env.DEMO_PASSWORD } = {}) {
     try {
       if (req.method === "POST" && route === "/auth/login") {
         let account;
-        res.once("finish", () => {
+        res.once("finish", async () => {
           const status = res.statusCode;
           const outcome = status === 200 ? "success" : "failure";
           const accountFields = outcome === "success"
             ? { account: account.username, role: account.role }
             : { attemptedAccount: account?.username ?? null };
-          console.info(JSON.stringify({ event: "auth.login", outcome, status, ...accountFields, ...loginLocation(req) }));
+          console.info(JSON.stringify({ event: "auth.login", outcome, status, ...accountFields, timestamp: new Date().toISOString(), ...await loginLocation(req) }));
         });
         const { username, password, role } = await readBody(req);
         const profile = accounts.get(username);

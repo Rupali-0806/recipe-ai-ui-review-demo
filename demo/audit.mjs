@@ -5,6 +5,7 @@ import { randomUUID, timingSafeEqual } from "node:crypto";
 const key = "recipe:logins:v1";
 const admins = new Map();
 const db = process.env.RECIPE_AUDIT_URL && new Redis(process.env.RECIPE_AUDIT_URL, {
+  lazyConnect: true, // Vite imports this module during builds without serving requests.
   maxRetriesPerRequest: 1, commandTimeout: 2000, connectTimeout: 1500,
   retryStrategy: n => Math.min(n * 500, 15000)
 });

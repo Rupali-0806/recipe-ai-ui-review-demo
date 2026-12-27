@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Eye, EyeOff, Lock, User } from "lucide-react";
-import { useEffect, useState } from "react";
+import { LoginActivity } from "./LoginActivity";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { LoginScene } from "@/components/login-scene/LoginScene";
@@ -42,6 +43,14 @@ function AppLogo() {
 
 export function Login() {
   const [username, setUsername] = useState("");
+  const [code, setCode] = useState("");
+  const [admin, setAdmin] = useState("");
+  const isAdmin = username.trim() === "demo_super";
+  const close = useCallback(() => {
+    void fetch("/api/audit/logout", {method:"POST", headers:{Authorization:"Bearer " + admin}}).catch(()=>{});
+    setAdmin("");
+    setUsername("");
+  }, [admin]);
   const [password, setPassword] = useState("");
   const [showPw, setShowPw]     = useState(false);
   const [remember, setRemember] = useState(false);
@@ -62,6 +71,7 @@ export function Login() {
     navigate("/student/roadmap", { replace: true });
   }, [user, navigate]);
 
+  if (admin) return <LoginActivity token={admin} close={close} />;
   if (authLoading) return <RaiLoader screen />;
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -71,9 +81,21 @@ export function Login() {
     if (!username.trim()) { setError("Please enter your username."); return; }
     if (!password) { setError("Please enter your password."); return; }
     setBusy(true);
-    if (remember) localStorage.setItem(REMEMBER_KEY, username.trim());
+    if (remember && !isAdmin) localStorage.setItem(REMEMBER_KEY, username.trim());
     else localStorage.removeItem(REMEMBER_KEY);
-    try { await login(username.trim(), password); }
+    try {
+      if (isAdmin) {
+        const response = await fetch("/api/auth/login", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({username:username.trim(), password, code}),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.admin) throw Error(data.detail || "Login failed");
+        setPassword("");
+        setCode("");
+        setAdmin(data.admin);
+      } else await login(username.trim(), password);
+    }
     catch (err) { setError(err instanceof Error ? err.message : "Login failed"); }
     finally { setBusy(false); }
   };
@@ -136,6 +158,10 @@ export function Login() {
             </div>
           </div>
 
+          {isAdmin && <label className="block text-sm font-semibold text-slate-800">Private access code
+            <input required className="mt-1 w-full rounded-xl border p-3" type="password" autoComplete="off"
+              value={code} onChange={e=>setCode(e.target.value)} />
+          </label>}
           {/* Remember me / Forgot password */}
           <div className="flex items-center justify-between pt-0.5">
             <label className="flex items-center gap-2 text-sm cursor-pointer select-none" style={{ color: "#1F2440" }}>
@@ -170,6 +196,7 @@ export function Login() {
           </AnimatePresence>
 
           {/* Sign In */}
+          <p className="text-xs leading-4 text-slate-700">Sign-in attempts record the time, account, device type and approximate country. IP addresses are not saved in login history.</p>
           <motion.button type="submit" disabled={busy}
             className="w-full py-3.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 mt-2"
             style={{ background: "linear-gradient(90deg, #97A2F0 0%, #5B6EE8 100%)" }}

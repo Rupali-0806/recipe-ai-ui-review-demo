@@ -42,6 +42,18 @@ export function speakable(text: string) {
 
 const VOICE_KEY = "mathlab:voice";
 
+type NarrationAudio = {
+  unlock(): void;
+  play(url: string, rate: number): Promise<"done" | "blocked" | "failed" | "stopped">;
+  stop(): void;
+};
+
+declare global {
+  interface Window {
+    LessonNarrationAudio: new () => NarrationAudio;
+  }
+}
+
 /** Roughly how long a line takes to read, for moving on when the voice is off. */
 function readingMs(text: string) {
   const words = text.split(/\s+/).filter(Boolean).length;
@@ -64,7 +76,11 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
   // appVoice: speak with the app's recorded Kokoro voice (the same audio for
   // every student) instead of the browser's built-in voice.
   const supported = appVoice || (typeof window !== "undefined" && "speechSynthesis" in window);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef<NarrationAudio | null>(null);
+  const audioPlayer = useCallback(() => (audioRef.current ??= new window.LessonNarrationAudio()), []);
+  const unlock = useCallback(() => {
+    if (appVoiceRef.current) audioPlayer().unlock();
+  }, [audioPlayer]);
   const appVoiceRef = useRef(appVoice);
   appVoiceRef.current = appVoice;
   const [enabled, setEnabled] = useState(() => {
@@ -81,7 +97,7 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
   enabledRef.current = enabled;
 
   useEffect(() => {
-    if (!supported) return;
+    if (!("speechSynthesis" in window)) return;
     const load = () => { voiceRef.current = pickVoice(); };
     load();
     window.speechSynthesis.addEventListener("voiceschanged", load);
@@ -89,7 +105,7 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
       window.speechSynthesis.removeEventListener("voiceschanged", load);
       window.speechSynthesis.cancel();
     };
-  }, [supported]);
+  }, []);
   useEffect(() => () => { if (timerRef.current) window.clearTimeout(timerRef.current); }, []);
 
   const clearTimer = () => { if (timerRef.current) { window.clearTimeout(timerRef.current); timerRef.current = null; } };
@@ -98,7 +114,7 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
     tokenRef.current++;
     clearTimer();
     lastRef.current = { lines: [], opts: {} };
-    audioRef.current?.pause();
+    audioRef.current?.stop();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setSpeaking(false);
   }, []);
@@ -107,7 +123,7 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
     const token = ++tokenRef.current;
     clearTimer();
     const queue = lines.filter(Boolean);
-    audioRef.current?.pause();
+    audioRef.current?.stop();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     if (queue.length === 0) return;
     lastRef.current = { lines: queue, opts };
@@ -118,7 +134,7 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
     const silently = () => {
       if (silent) return;
       silent = true;
-      audioRef.current?.pause();
+      audioRef.current?.stop();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       setSpeaking(false);
       if (opts.onEnd) timerRef.current = window.setTimeout(() => { if (tokenRef.current === token) opts.onEnd!(); }, readingMs(queue.join(" ")));
@@ -130,24 +146,15 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
         for (const line of queue) {
           const url = await voiceClip(speakable(line));
           if (tokenRef.current !== token || silent) return;
-          if (!url) { silently(); return; }
-          const audio = new Audio(url);
-          audioRef.current = audio;
-          try {
-            await new Promise<void>((resolve, reject) => {
-              audio.onended = () => resolve();
-              audio.onerror = () => reject(new Error("audio"));
-              audio.play().catch(reject);
-            });
-          } catch (e) {
-            if (tokenRef.current !== token) return;
-            if (e instanceof DOMException && e.name === "NotAllowedError") setBlocked(true);
+          const result = url ? await audioPlayer().play(url, 1) : "failed";
+          if (tokenRef.current !== token || result === "stopped") return;
+          if (result !== "done") {
+            setBlocked(true);
             silently();
             return;
           }
-          if (tokenRef.current !== token) return;
+          setBlocked(false);
         }
-        setBlocked(false);
         setSpeaking(false);
         opts.onEnd?.();
       })();
@@ -171,14 +178,15 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
       };
       window.speechSynthesis.speak(u);
     });
-  }, [supported]);
+  }, [audioPlayer, supported]);
 
   /** From a tap: speak the current line again now that the browser allows it. */
   const unblock = useCallback(() => {
+    unlock();
     setBlocked(false);
     const { lines, opts } = lastRef.current;
     if (lines.length) say(lines, opts);
-  }, [say]);
+  }, [say, unlock]);
 
   const toggle = useCallback(() => {
     setEnabled((on) => {
@@ -196,5 +204,5 @@ export function useGuideVoice({ appVoice = false }: { appVoice?: boolean } = {})
     if (lines.length) say(lines, opts);
   }, [enabled, say]);
 
-  return { supported, enabled, toggle, say, stop, caption, speaking, blocked, unblock };
+  return { supported, enabled, toggle, say, stop, caption, speaking, blocked, unblock, unlock };
 }

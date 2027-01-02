@@ -59,10 +59,19 @@
   const rate = () => Math.max(0.6, Math.min(1.5, (S.cap.wpm || 125) * S.speed / 190));
   const cps = () => (S.cap.wpm || 125) * S.speed * 5.9 / 60 * (TEST ? 40 : 1);
 
+  function retryAudio() {
+    if (!appVoice()) return;
+    window.AppVoice.unlock();
+    if (S.audioFailed) {
+      S.audioFailed = false;
+      $('lessonNote').textContent = '';
+    }
+  }
+
   function audioFail() {
     if (N.mode !== 'speech') return;
     N.mode = 'captions'; S.audioFailed = true;
-    $('lessonNote').textContent = 'Narration is unavailable in this browser. Captions will guide you — press Continue when you are ready.';
+    $('lessonNote').textContent = 'Narration is temporarily unavailable. Follow the captions or resume the lesson to try the voice again.';
   }
   // A breath between sentences: a little longer after a question or a colon, so one thought never runs into the next.
   const gapAfter = t => (/\?["”’)]*$/.test(t) ? 700 : /[:;]["”’)]*$/.test(t) ? 520 : 460) / S.speed;
@@ -70,10 +79,22 @@
   function speakSentence(s) {
     if (appVoice()) {
       const my = ++N.uid;
-      window.AppVoice.prefetch(N.sentences.slice(N.idx + 1).map(x => L.speakable(x.text)));
-      window.AppVoice.speak(L.speakable(s.text), () => { if (my === N.uid) N.sTime = performance.now(); }, S.speed).then(ok => {
+      const playback = window.AppVoice.speak(L.speakable(s.text), () => {
         if (my !== N.uid) return;
-        if (!ok) { audioFail(); return; }
+        N.sTime = performance.now();
+        window.AppVoice.prefetch(N.sentences.slice(N.idx + 1).map(x => L.speakable(x.text)));
+      }, S.speed);
+      playback.then(result => {
+        if (my !== N.uid || result === 'stopped') return;
+        if (result === 'blocked') {
+          $('pausedNote').textContent = 'Tap the pause symbol to hear Rio.';
+          $('pausedNote').hidden = false;
+          pause();
+          $('resumeBtn').focus({ preventScroll: true });
+          return;
+        }
+        if (result !== 'done') { audioFail(); return; }
+        $('lessonNote').textContent = '';
         N.pos = Math.max(N.pos, s.end); afterSentence(s, my);
       });
       return;
@@ -271,6 +292,7 @@
     setTimeout(() => $('startBtn').focus({ preventScroll: true }), 50);
   }
   function startFromCover(resume) {
+    retryAudio();
     $('cover').hidden = true; S.started = true;
     const saved = S.store.frame;
     if (resume && saved && S.graph.frames[saved] && saved !== S.graph.start && saved !== S.graph.end) {
@@ -365,6 +387,8 @@
   function resume() {
     if (S.phase === 'cover') { startFromCover(true); return; }
     if (S.phase === 'end') return;
+    retryAudio();
+    $('pausedNote').hidden = true;
     S.playing = true; $('paused').hidden = true; S.scene && S.scene.resume();
     if (S.phase === 'narrate' && !N.done) { N.mode = canSpeak() ? 'speech' : 'captions'; const s = N.sentences[N.idx]; N.sTime = performance.now(); if (N.mode === 'speech') speakSentence(s); }
     updateStatus();
@@ -531,12 +555,12 @@
   $('skipMathLabBtn').hidden = !MATHLAB;
   $('skipMathLabBtn').textContent = `Skip to ${NEXT_LABEL} ›`;
   $('skipMathLabBtn').onclick = goNext;
-  $('restartCoverBtn').onclick = () => { S.store = blank(); save(); $('cover').hidden = true; S.started = true; enter(S.graph.start, {}); };
+  $('restartCoverBtn').onclick = () => { retryAudio(); S.store = blank(); save(); $('cover').hidden = true; S.started = true; enter(S.graph.start, {}); };
   $('resumeBtn').onclick = resume;
-  $('continueBtn').onclick = advance;
+  $('continueBtn').onclick = () => { retryAudio(); advance(); };
   $('chaptersBtn').onclick = () => $('chapterMenu').hidden ? openMenu() : closeMenu();
   $('closeMenu').onclick = () => closeMenu();
-  $('restartBtn').onclick = () => { closeMenu(true); S.store = blank(); save(); S.history = []; S.playing = true; go(S.graph.frames[S.graph.start].next, {}, { push: false }); };
+  $('restartBtn').onclick = () => { retryAudio(); closeMenu(true); S.store = blank(); save(); S.history = []; S.playing = true; go(S.graph.frames[S.graph.start].next, {}, { push: false }); };
   $('menuHomeBtn').onclick = () => { closeMenu(true); location.hash = '#/'; };
   $('homeBtn').onclick = () => { location.hash = '#/'; };
   // Reduced motion follows the device's setting; there is no on-screen toggle.

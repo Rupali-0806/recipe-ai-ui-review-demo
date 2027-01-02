@@ -87,10 +87,15 @@ const clips = new Map<string, Promise<string | null>>();
 export function voiceClip(text: string): Promise<string | null> {
   let p = clips.get(text);
   if (!p) {
-    p = fetch(`${API_BASE}/tts/speech`, { method: "POST", headers: getAuthHeaders(true), body: JSON.stringify({ text }) })
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 30000);
+    p = fetch(`${API_BASE}/tts/speech`, {
+      method: "POST", headers: getAuthHeaders(true), body: JSON.stringify({ text }), signal: controller.signal,
+    })
       .then((r) => (r.ok ? r.blob() : null))
       .then((b) => (b ? URL.createObjectURL(b) : null))
-      .catch(() => null);
+      .catch(() => null)
+      .finally(() => window.clearTimeout(timeout));
     clips.set(text, p);
     p.then((u) => { if (!u) clips.delete(text); });
   }

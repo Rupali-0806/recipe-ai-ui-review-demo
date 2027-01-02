@@ -62,8 +62,13 @@
   function clip(text) {
     let p = clips.get(text);
     if (!p) {
-      p = fetch(`${API}/tts/speech`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ text }) })
-        .then(r => (r.ok ? r.blob() : null)).then(b => (b ? URL.createObjectURL(b) : null)).catch(() => null);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 30000);
+      p = fetch(`${API}/tts/speech`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() },
+        body: JSON.stringify({ text }), signal: controller.signal
+      }).then(r => (r.ok ? r.blob() : null)).then(b => (b ? URL.createObjectURL(b) : null))
+        .catch(() => null).finally(() => clearTimeout(timeout));
       clips.set(text, p);
       p.then(u => { if (!u) clips.delete(text); });
     }
@@ -79,22 +84,18 @@
     clip(next).finally(() => { prefetching = false; });
   }
 
-  let audio = null;
+  let audio;
+  let request = 0;
+  const player = () => (audio ??= new root.LessonNarrationAudio());
   const AppVoice = {
-    /** Speaks `text`; resolves true when it finished, false if it could not play. */
-    speak(text, onStart, rate) {
-      return clip(text).then(url => new Promise(resolve => {
-        if (!url) { resolve(false); return; }
-        if (audio) audio.pause();
-        audio = new Audio(url);
-        audio.playbackRate = rate || 1;
-        audio.onplaying = () => onStart && onStart();
-        audio.onended = () => resolve(true);
-        audio.onerror = () => resolve(false);
-        audio.play().catch(() => resolve(false));
-      }));
+    unlock() { player().unlock(); },
+    async speak(text, onStart, rate) {
+      const current = ++request;
+      const url = await clip(text);
+      if (current !== request) return 'stopped';
+      return url ? player().play(url, rate, onStart) : 'failed';
     },
-    stop() { if (audio) { audio.pause(); audio = null; } },
+    stop() { request++; audio?.stop(); },
     prefetch,
     /** Every lesson uses this voice (not only generated ones) when the player runs inside the app. */
     all: GEN

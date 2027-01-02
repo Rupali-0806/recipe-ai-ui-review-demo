@@ -594,7 +594,7 @@ export function GraphBoard({ problem, seed, setOps, solved, onSolved, problemPan
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" onClickCapture={voice.unlock}>
       <style>{"@keyframes mlshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}"}</style>
       {/* Problem + (wide screens) the chip tray, kept in view while the graph scrolls */}
       <aside className="lg:sticky lg:top-4 self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto overscroll-contain flex flex-col gap-4">

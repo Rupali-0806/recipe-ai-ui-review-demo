@@ -290,7 +290,7 @@ export function CTLessonPage() {
           key={lesson.id}
           title={lesson.title}
           src={src}
-          allow="fullscreen"
+          allow="autoplay; fullscreen"
           onLoad={watchReady}
           className="w-full h-full border-0"
           style={{ background: "transparent", colorScheme: "normal" }}
